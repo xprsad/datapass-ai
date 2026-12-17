@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>DataPass AI — CSV & SQL to MongoDB Readiness Agent</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b5cad'/%3E%3Cellipse cx='32' cy='18' rx='18' ry='7' fill='%236db3ff'/%3E%3Cpath d='M14 18v26c0 3.9 8.1 7 18 7s18-3.1 18-7V18' fill='none' stroke='%236db3ff' stroke-width='4'/%3E%3Cpath d='M23 34l6 6 13-13' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="description" content="DataPass AI checks whether CSV, JSON, or SQL data is ready for MongoDB. Detects duplicates, fuzzy matches, broken links, mixed types, text dates, and wrong totals; proposes fixes; exports clean CSV, MongoDB JSON, and mongosh schemas.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -76,7 +77,7 @@ h1{font-size:26px;margin:.2em 0 .4em}h2{font-size:20px;margin:.4em 0}h3{font-siz
 <body>
 <header>
   <div class="brand">
-    <span>DataPass AI</span>
+    <span>◆ DataPass AI</span>
     <span class="pill" id="aiPill">Rule Engine</span>
   </div>
   <select id="lang" aria-label="Language">
@@ -93,24 +94,24 @@ h1{font-size:26px;margin:.2em 0 .4em}h2{font-size:20px;margin:.4em 0}h3{font-siz
 const T={
   en:{
     tag:"Check whether your CSV, JSON, or SQL data is ready for MongoDB. Clean, model, test, and export.",
-    demo:"Try Demo Shop",mine:"Upload My Data",home:"Home",new:"Upload",scan:"Scan",
-    results:"Results",fixes:"Fixes",report:"Export & Report",help:"Help & AI",
+    demo:"▶ Try Demo Shop",mine:"📤 Upload My Data",home:"🏠 Home",new:"📤 Upload",scan:"🔍 Scan",
+    results:"📊 Results",fixes:"🛠 Fixes",report:"📦 Export & Report",help:"🤖 Help & AI",
     ok:"Approve",no:"Reject",rerun:"Apply Approved Fixes & Rerun",del:"Clear Workspace",
     warn:"Privacy: Processing runs 100% in your browser. Never paste passwords, connection strings, or sensitive IDs unless using local/offline mode.",
     empty:"No data loaded yet. Try the demo or upload your CSV/JSON/SQL files.",go:"Run Full Scan"
   },
   hi:{
     tag:"जाँचें कि आपका CSV, JSON या SQL डेटा MongoDB के लिए तैयार है या नहीं। साफ़ करें, मॉडल बनाएँ और एक्सपोर्ट करें।",
-    demo:"डेमो आज़माएँ",mine:"मेरा डेटा अपलोड करें",home:"होम",new:"अपलोड",scan:"स्कैन",
-    results:"नतीजे",fixes:"सुधार",report:"एक्सपोर्ट और रिपोर्ट",help:"मदद और AI",
+    demo:"▶ डेमो आज़माएँ",mine:"📤 मेरा डेटा अपलोड करें",home:"🏠 होम",new:"📤 अपलोड",scan:"🔍 स्कैन",
+    results:"📊 नतीजे",fixes:"🛠 सुधार",report:"📦 एक्सपोर्ट और रिपोर्ट",help:"🤖 मदद और AI",
     ok:"मंज़ूर करें",no:"अस्वीकार करें",rerun:"मंज़ूर सुधार लागू करें और दोबारा चलाएँ",del:"वर्कस्पेस साफ़ करें",
     warn:"गोपनीयता: सारा डेटा आपके ब्राउज़र में ही प्रोसेस होता है। पासवर्ड या कनेक्शन स्ट्रिंग न डालें।",
     empty:"अभी कोई डेटा लोड नहीं है। डेमो आज़माएँ या CSV/JSON/SQL अपलोड करें।",go:"पूरा स्कैन चलाएँ"
   },
   mr:{
     tag:"तुमचा CSV, JSON किंवा SQL डेटा MongoDB साठी तयार आहे का ते तपासा. दुरुस्त करा, मॉडेल बनवा आणि एक्सपोर्ट करा.",
-    demo:"डेमो पहा",mine:"माझा डेटा अपलोड करा",home:"मुख्यपृष्ठ",new:"अपलोड",scan:"स्कॅन",
-    results:"निकाल",fixes:"दुरुस्त्या",report:"एक्सपोर्ट आणि अहवाल",help:"मदत आणि AI",
+    demo:"▶ डेमो पहा",mine:"📤 माझा डेटा अपलोड करा",home:"🏠 मुख्यपृष्ठ",new:"📤 अपलोड",scan:"🔍 स्कॅन",
+    results:"📊 निकाल",fixes:"🛠 दुरुस्त्या",report:"📦 एक्सपोर्ट आणि अहवाल",help:"🤖 मदत आणि AI",
     ok:"मंजूर करा",no:"नाकारा",rerun:"मंजूर दुरुस्त्या लावून पुन्हा चालवा",del:"वर्कस्पेस रिकामा करा",
     warn:"गोपनीयता: सर्व प्रक्रिया तुमच्या ब्राउझरमध्येच होते. पासवर्ड किंवा कनेक्शन स्ट्रिंग टाकू नका.",
     empty:"अजून डेटा लोड केलेला नाही. डेमो पहा किंवा CSV/JSON/SQL फाइल्स अपलोड करा.",go:"पूर्ण स्कॅन चालवा"
