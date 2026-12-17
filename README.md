@@ -11,12 +11,12 @@ Open `index.html` in a browser. No install and no server needed.
 ## Put it online (GitHub Pages)
 1. Push this folder to a GitHub repo named `datapass-ai`.
 2. Repo Settings > Pages > Deploy from branch > `main` > `/ (root)`.
-3. Your site is live at `https://iiicodee.github.io/datapass-ai/` and the app at `https://iiicodee.github.io/datapass-ai/app/`.
+3. Your site is live at `https://xprsad.github.io/datapass-ai/` and the app at `https://xprsad.github.io/datapass-ai/app/`.
 
 ## Use it with a coding agent
 Paste this into Claude Code, Antigravity or Cursor:
 
-> Set up the DataPass AI agent from https://github.com/iiicodee/datapass-ai. Read its README and AGENTS.md, then run the demo shop check.
+> Set up the DataPass AI agent from https://github.com/xprsad/datapass-ai. Read its README and AGENTS.md, then run the demo shop check.
 
 ## Limits
 - Runs fully in the browser. There is no server, MongoDB Atlas, Vector Search or automatic expiry yet; these show as UNKNOWN.

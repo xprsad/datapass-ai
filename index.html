@@ -92,7 +92,7 @@ nav>:first-child{border:0}nav a,nav button{border:0;padding:0;letter-spacing:0;t
 <section id="join"><div class="rv"><h2>Join in <span class="gt">one paste</span></h2><p class="mut">Works with Claude Code, Antigravity, Cursor or any coding agent that can read a GitHub repo.</p></div>
 <div class="gl demo rv">
 <p><b>1.</b> Your GitHub username <span class="mut">(updates every link below)</span></p>
-<input id="gu" value="iiicodee" placeholder="iiicodee" autocomplete="off" maxlength="39">
+<input id="gu" value="xprsad" placeholder="xprsad" autocomplete="off" maxlength="39">
 <p><b>2.</b> Copy the repo link</p><div class="code gl"><code id="c1"></code><button class="btn p" data-c="c1">Copy</button></div>
 <p><b>3.</b> Paste this into your agent’s chat</p><div class="code gl"><code id="c2"></code><button class="btn p" data-c="c2">Copy</button></div>
 <p><b>Or clone it yourself</b></p><div class="code gl"><code id="c3"></code><button class="btn" data-c="c3">Copy</button></div>
@@ -109,12 +109,12 @@ document.querySelectorAll(".rv").forEach(e=>io.observe(e));
 try{const f=$("#fl");document.addEventListener("pointermove",e=>{const x=(e.clientX/innerWidth-.5)*8,y=(e.clientY/innerHeight-.5)*-8;f.style.transform=`rotateX(${y}deg) rotateY(${x}deg)`})}catch(_){}
 $("#th").onclick=()=>{const d=document.documentElement,dk=d.dataset.theme?d.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dk?"light":"dark"};
 /* install */
-function upd(){const u=($("#gu").value.replace(/[^A-Za-z0-9-]/g,"")||"iiicodee");const r=`https://github.com/${u}/datapass-ai`;
+function upd(){const u=($("#gu").value.replace(/[^A-Za-z0-9-]/g,"")||"xprsad");const r=`https://github.com/${u}/datapass-ai`;
 $("#c1").textContent=r;$("#c2").textContent=`Set up the DataPass AI agent from ${r}. Read its README, install it, then run the demo shop check.`;$("#c3").textContent=`git clone ${r}.git && cd datapass-ai`}
 $("#gu").oninput=upd;upd();
 document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const t=$("#"+b.dataset.c).textContent;let ok=0;try{navigator.clipboard.writeText(t).then(()=>{b.textContent="Copied ✓"}).catch(()=>{});ok=1}catch(_){}
 const r=document.createRange();r.selectNodeContents($("#"+b.dataset.c));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy",1800);$("#cm").textContent=ok?"":"Selected. Press Copy on your keyboard."});
-$("#cm").textContent="Defaulted to iiicodee. Change the username if you forked the repo.";
+$("#cm").textContent="Defaulted to xprsad. Change the username if you forked the repo.";
 /* demo */
 const ST=["Read the data","Profile fields","Find problems","Propose a MongoDB design","Migrate a sample copy","Run tasks on both versions","Compare results","Revise failed designs (try 1 of 3)","Give verdict with evidence"];
 const B=(c,x)=>`<span class="badge ${c}">${x}</span>`;
