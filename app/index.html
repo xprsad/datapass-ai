@@ -1,121 +1,1280 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>DataPass AI</title>
-<meta name="claude:search" content="DataPass AI checks whether spreadsheet (CSV) or SQL schema data is ready to move to MongoDB. It has a fictional shop demo, a scan timeline, fixes you approve, and a before and after report. Looks like a clean data-readiness checker in English, Hindi and Marathi.">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DataPass AI — CSV & SQL to MongoDB Readiness Agent</title>
+<meta name="description" content="DataPass AI checks whether CSV, JSON, or SQL data is ready for MongoDB. Detects duplicates, fuzzy matches, broken links, mixed types, text dates, and wrong totals; proposes fixes; exports clean CSV, MongoDB JSON, and mongosh schemas.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7f9;--fg:#14181f;--card:#fff;--bd:#cfd5df;--ac:#0b5cad;--acf:#fff;--ok:#0a6b3d;--wn:#8a5a00;--bd2:#b3261e;color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1318;--fg:#e8ecf2;--card:#181e26;--bd:#2f3844;--ac:#6db3ff;--acf:#06121f;--ok:#5fd394;--wn:#f0b45a;--bd2:#ff8a80;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0f1318;--fg:#e8ecf2;--card:#181e26;--bd:#2f3844;--ac:#6db3ff;--acf:#06121f;--ok:#5fd394;--wn:#f0b45a;--bd2:#ff8a80;color-scheme:dark}
-html,body{height:auto}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--bd);background:var(--card)}
-header b{font-size:19px;margin-right:auto}nav{display:flex;flex-wrap:wrap;gap:6px;width:100%}
-nav a{padding:6px 10px;border:1px solid var(--bd);border-radius:8px;color:var(--fg);text-decoration:none;font-size:15px}nav a.on{background:var(--ac);color:var(--acf);border-color:var(--ac)}
-main{max-width:860px;margin:0 auto;padding:16px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:12px 0}
-button,select,.btn{font:inherit;min-height:48px;padding:10px 18px;border-radius:10px;border:2px solid var(--ac);background:var(--card);color:var(--fg);cursor:pointer}
-button.p{background:var(--ac);color:var(--acf)}button:disabled{opacity:.5}
-textarea{width:100%;min-height:150px;font:14px monospace;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:8px}
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f6f7f9;--fg:#14181f;--card:#ffffff;--bd:#cfd5df;--ac:#0b5cad;--acf:#ffffff;
+  --ok:#0a6b3d;--wn:#8a5a00;--bd2:#b3261e;--soft:#eef2f7;
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0f1318;--fg:#e8ecf2;--card:#181e26;--bd:#2f3844;--ac:#6db3ff;--acf:#06121f;
+    --ok:#5fd394;--wn:#f0b45a;--bd2:#ff8a80;--soft:#202833;
+    color-scheme:dark;
+  }
+}
+:root[data-theme=dark]{
+  --bg:#0f1318;--fg:#e8ecf2;--card:#181e26;--bd:#2f3844;--ac:#6db3ff;--acf:#06121f;
+  --ok:#5fd394;--wn:#f0b45a;--bd2:#ff8a80;--soft:#202833;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:auto;margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--bd);background:var(--card);position:sticky;top:0;z-index:20}
+header .brand{font-size:19px;font-weight:800;margin-right:auto;display:flex;align-items:center;gap:8px}
+header .brand span.pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--bd)}
+nav{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:4px}
+nav a{padding:6px 11px;border:1px solid var(--bd);border-radius:8px;color:var(--fg);text-decoration:none;font-size:14px;font-weight:500}
+nav a.on{background:var(--ac);color:var(--acf);border-color:var(--ac)}
+main{max-width:960px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+button,select,input[type=text],input[type=password],.btn{
+  font:inherit;min-height:42px;padding:8px 14px;border-radius:10px;
+  border:1.5px solid var(--bd);background:var(--card);color:var(--fg);cursor:pointer;
+}
+input[type=text],input[type=password]{cursor:text;width:100%}
+button.p,.btn.p{background:var(--ac);color:var(--acf);border-color:var(--ac);font-weight:600}
+button.ok{border-color:var(--ok);color:var(--ok)}
+button.bad{border-color:var(--bd2);color:var(--bd2)}
+button:disabled{opacity:.48;cursor:not-allowed}
+textarea{width:100%;min-height:150px;font:13.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:10px;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:700;font-size:14px;border:2px solid currentColor}
-.READY{color:var(--ok)}.FIX{color:var(--wn)}.EXP{color:var(--bd2)}.UNK{color:var(--fg);opacity:.75}
-.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid var(--bd);padding:5px 8px;text-align:left}
-pre{overflow-x:auto;background:var(--bg);padding:8px;border-radius:8px;font-size:13px}
-.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button{min-height:44px}.tabs .on{background:var(--ac);color:var(--acf)}
-.err{border-color:var(--bd2)}small,.mut{opacity:.8;font-size:14px}h1{font-size:28px;margin:.3em 0}h2{font-size:21px}
-</style></head><body>
-<header><b>DataPass AI</b>
-<select id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
-<button id="th" aria-label="Theme">◐</button><nav id="nav"></nav></header>
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:99px;font-weight:700;font-size:13px;border:1.5px solid currentColor;white-space:nowrap}
+.READY{color:var(--ok)}.FIX{color:var(--wn)}.EXP{color:var(--bd2)}.UNK{color:var(--fg);opacity:.78}
+.table-wrapper{overflow:auto;max-inline-size:100%;max-block-size:min(420px,65vh);border:1px solid var(--bd);border-radius:8px;container-type:inline-size}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--bd);border-right:1px solid var(--bd);padding:6px 10px;text-align:left;white-space:nowrap}
+td:last-child,th:last-child{border-right:none}
+tr:last-child td,tr:last-child th{border-bottom:none}
+thead{position:sticky;inset-block-start:0;z-index:2;background:var(--soft)}
+tbody th{position:sticky;inset-inline-start:0;background:var(--card);z-index:1}
+pre{overflow-x:auto;background:var(--bg);padding:12px;border-radius:8px;font-size:13px;border:1px solid var(--bd);margin:8px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.tabs button{min-height:40px}.tabs .on{background:var(--ac);color:var(--acf);border-color:var(--ac)}
+.err{border-color:var(--bd2);background:color-mix(in srgb,var(--bd2) 7%,var(--card))}
+.warn{border-color:var(--wn);background:color-mix(in srgb,var(--wn) 7%,var(--card))}
+.okbox{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 7%,var(--card))}
+.dropzone{border:2px dashed var(--bd);border-radius:12px;padding:20px;text-align:center;background:var(--soft);transition:border-color .15s}
+.dropzone.drag{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--soft))}
+small,.mut{opacity:.82;font-size:13.5px}
+h1{font-size:26px;margin:.2em 0 .4em}h2{font-size:20px;margin:.4em 0}h3{font-size:17px;margin:.4em 0}
+.chatlog{max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.msg{padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);white-space:pre-wrap;font-size:14.5px}
+.msg.u{background:color-mix(in srgb,var(--ac) 10%,var(--card));align-self:flex-end;max-width:88%}
+.msg.a{background:var(--card);align-self:flex-start;max-width:95%}
+@media(max-width:600px){main{padding:10px}.card{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>DataPass AI</span>
+    <span class="pill" id="aiPill">Rule Engine</span>
+  </div>
+  <select id="lang" aria-label="Language">
+    <option value="en">English</option>
+    <option value="hi">हिन्दी</option>
+    <option value="mr">मराठी</option>
+  </select>
+  <button id="th" aria-label="Toggle theme" title="Toggle light/dark theme">◐</button>
+  <nav id="nav" aria-label="Main navigation"></nav>
+</header>
 <main id="app"></main>
+
 <script>
-const T={en:{tag:"Find out if your spreadsheet or SQL data is ready for MongoDB. Plain words, no jargon.",demo:"Try demo",mine:"Check my data",home:"Home",new:"Upload",scan:"Scan",results:"Results",fixes:"Fixes",report:"Report",help:"Help",ok:"Approve",no:"Reject",rerun:"Apply approved fixes and rerun",del:"Delete my project",warn:"Use only fictional or public data. Never paste passwords, connection strings, payment or ID details.",empty:"Nothing here yet. Start with the demo.",go:"Start scan"},
-hi:{tag:"जानिए कि आपकी स्प्रेडशीट या SQL डेटा MongoDB के लिए तैयार है या नहीं। सरल भाषा में।",demo:"डेमो आज़माएँ",mine:"मेरा डेटा जाँचें",home:"होम",new:"अपलोड",scan:"स्कैन",results:"नतीजे",fixes:"सुधार",report:"रिपोर्ट",help:"मदद",ok:"मंज़ूर करें",no:"अस्वीकार करें",rerun:"मंज़ूर सुधार लगाकर दोबारा चलाएँ",del:"मेरा प्रोजेक्ट हटाएँ",warn:"केवल काल्पनिक या सार्वजनिक डेटा इस्तेमाल करें। पासवर्ड, कनेक्शन स्ट्रिंग, भुगतान या ID विवरण कभी न डालें।",empty:"अभी कुछ नहीं है। डेमो से शुरू करें।",go:"स्कैन शुरू करें"},
-mr:{tag:"तुमची स्प्रेडशीट किंवा SQL डेटा MongoDB साठी तयार आहे का ते तपासा. सोप्या भाषेत.",demo:"डेमो पहा",mine:"माझा डेटा तपासा",home:"मुख्यपृष्ठ",new:"अपलोड",scan:"स्कॅन",results:"निकाल",fixes:"दुरुस्त्या",report:"अहवाल",help:"मदत",ok:"मंजूर करा",no:"नाकारा",rerun:"मंजूर दुरुस्त्या लावून पुन्हा चालवा",del:"माझा प्रोजेक्ट हटवा",warn:"फक्त काल्पनिक किंवा सार्वजनिक डेटा वापरा. पासवर्ड, कनेक्शन स्ट्रिंग, पेमेंट किंवा ID तपशील कधीही देऊ नका.",empty:"अजून काही नाही. डेमोपासून सुरू करा.",go:"स्कॅन सुरू करा"}};
-let L="en";const t=k=>T[L][k]||T.en[k]||k;
+const T={
+  en:{
+    tag:"Check whether your CSV, JSON, or SQL data is ready for MongoDB. Clean, model, test, and export.",
+    demo:"Try Demo Shop",mine:"Upload My Data",home:"Home",new:"Upload",scan:"Scan",
+    results:"Results",fixes:"Fixes",report:"Export & Report",help:"Help & AI",
+    ok:"Approve",no:"Reject",rerun:"Apply Approved Fixes & Rerun",del:"Clear Workspace",
+    warn:"Privacy: Processing runs 100% in your browser. Never paste passwords, connection strings, or sensitive IDs unless using local/offline mode.",
+    empty:"No data loaded yet. Try the demo or upload your CSV/JSON/SQL files.",go:"Run Full Scan"
+  },
+  hi:{
+    tag:"जाँचें कि आपका CSV, JSON या SQL डेटा MongoDB के लिए तैयार है या नहीं। साफ़ करें, मॉडल बनाएँ और एक्सपोर्ट करें।",
+    demo:"डेमो आज़माएँ",mine:"मेरा डेटा अपलोड करें",home:"होम",new:"अपलोड",scan:"स्कैन",
+    results:"नतीजे",fixes:"सुधार",report:"एक्सपोर्ट और रिपोर्ट",help:"मदद और AI",
+    ok:"मंज़ूर करें",no:"अस्वीकार करें",rerun:"मंज़ूर सुधार लागू करें और दोबारा चलाएँ",del:"वर्कस्पेस साफ़ करें",
+    warn:"गोपनीयता: सारा डेटा आपके ब्राउज़र में ही प्रोसेस होता है। पासवर्ड या कनेक्शन स्ट्रिंग न डालें।",
+    empty:"अभी कोई डेटा लोड नहीं है। डेमो आज़माएँ या CSV/JSON/SQL अपलोड करें।",go:"पूरा स्कैन चलाएँ"
+  },
+  mr:{
+    tag:"तुमचा CSV, JSON किंवा SQL डेटा MongoDB साठी तयार आहे का ते तपासा. दुरुस्त करा, मॉडेल बनवा आणि एक्सपोर्ट करा.",
+    demo:"डेमो पहा",mine:"माझा डेटा अपलोड करा",home:"मुख्यपृष्ठ",new:"अपलोड",scan:"स्कॅन",
+    results:"निकाल",fixes:"दुरुस्त्या",report:"एक्सपोर्ट आणि अहवाल",help:"मदत आणि AI",
+    ok:"मंजूर करा",no:"नाकारा",rerun:"मंजूर दुरुस्त्या लावून पुन्हा चालवा",del:"वर्कस्पेस रिकामा करा",
+    warn:"गोपनीयता: सर्व प्रक्रिया तुमच्या ब्राउझरमध्येच होते. पासवर्ड किंवा कनेक्शन स्ट्रिंग टाकू नका.",
+    empty:"अजून डेटा लोड केलेला नाही. डेमो पहा किंवा CSV/JSON/SQL फाइल्स अपलोड करा.",go:"पूर्ण स्कॅन चालवा"
+  }
+};
+let L="en";
+const t=k=>T[L][k]||T.en[k]||k;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const DEMO={customers:"id,name,email\n1,Asha Patil,asha@example.com\n2,Ravi Kale,ravi@example.com\n3,Asha Patil,asha@example.com\n4,Meera Joshi,meera@example.com\n5,Ravi Kale,ravi@example.com\n6,Sana Shaikh,sana@example.com",orders:"id,customer_id,order_date,qty,price,total\n101,1,2026-03-12,2,50,100\n102,3,12/03/26,1,80,80\n103,2,14 March 2026,3,40,120\n104,5,2026-03-15,1,200,200\n105,4,16 Mar 26,2,60,120\n106,6,2026-03-18,4,25,100"};
-const R=["dup","miss","rel","mix","date","total","lost"];
-const KN={dup:"Duplicates",miss:"Missing values",rel:"Broken relationships",mix:"Mixed types",date:"Text dates",total:"Wrong totals",lost:"Records lost or changed"};
-let S={demo:0,src:null,copy:null,before:null,after:null,appr:{},run:0,step:-1,log:[],audit:[],speed:null,tab:0,tasks:["Orders per customer","Orders from 14 March","Sum of totals"],note:"",err:"",scans:[],merged:0,busy:0};
-const clone=o=>JSON.parse(JSON.stringify(o));
-function parseCSV(x){const rows=[];let r=[],c="",q=0;for(let i=0;i<x.length;i++){const h=x[i];if(q){if(h=='"'&&x[i+1]=='"'){c+='"';i++}else if(h=='"')q=0;else c+=h}else if(h=='"')q=1;else if(h==","){r.push(c);c=""}else if(h=="\n"||h=="\r"){if(h=="\r"&&x[i+1]=="\n")i++;r.push(c);rows.push(r);r=[];c=""}else c+=h}if(c||r.length){r.push(c);rows.push(r)}return rows.filter(a=>a.join("").trim())}
-function toTable(csv){const rows=parseCSV(csv);if(rows.length<2)throw Error("Need a header row and at least one data row.");let fx=0;const cols=rows[0].map(c=>c.trim());const body=rows.slice(1).map(r=>cols.map((_,j)=>{let v=(r[j]||"").slice(0,300);if(/^[=+\-@]/.test(v)&&!/^-?\d+(\.\d+)?$/.test(v)){v="'"+v;fx++}return v}));S.note=fx?fx+" cell(s) started with = + - or @ and were made safe.":"";return{cols,rows:body}}
+const deepClone=o=>typeof structuredClone==="function"?structuredClone(o):JSON.parse(JSON.stringify(o));
+
+const DEMO={
+  customers:"id,name,email,phone\n1,Asha Patil,asha@example.com,9820011101\n2,Ravi Kale,ravi@example.com,9820011102\n3,Asha Patil ,ASHA@example.com,9820011101\n4,Meera Joshi,meera@example.com,9820011104\n5,Ravi Kale,ravi@example.com,9820011102\n6,Sana Shaikh,sana@example.com,9820011106",
+  orders:"id,customer_id,order_date,qty,price,total\n101,1,2026-03-12,2,50,100\n102,3,12/03/26,1,80,80\n103,2,14 March 2026,3,40,120\n104,5,2026-03-15,1,200,200\n105,4,16 Mar 26,2,60,120\n106,6,2026-03-18,4,25,100"
+};
+
+const R=["dup","fuzzy","ws","miss","rel","mix","date","curr","total","lost"];
+const KN={
+  dup:"Exact Duplicates",
+  fuzzy:"Fuzzy / Key Duplicates",
+  ws:"Whitespace / Casing",
+  miss:"Missing Values",
+  rel:"Broken Foreign Keys",
+  mix:"Mixed Column Types",
+  date:"Text Dates",
+  curr:"Currency / Formatted Numbers",
+  total:"Arithmetic / Total Mismatches",
+  lost:"Record Integrity"
+};
+
+let S={
+  demo:0,
+  src:null,       // { tableName: { cols:[], rows:[[]] } }
+  sqlMeta:null,   // parsed SQL CREATE TABLE metadata
+  copy:null,
+  before:null,
+  after:null,
+  appr:{},
+  run:0,
+  step:-1,
+  log:[],
+  audit:[],
+  speed:null,
+  tab:0,
+  dateOrder:"auto", // "auto" | "dmy" | "mdy"
+  note:"",
+  err:"",
+  merged:0,
+  busy:0,
+  ai:{
+    provider:"gemini", // "gemini" | "openai" | "chrome"
+    key:sessionStorage.getItem("dp_ai_key")||"",
+    model:"gemini-2.5-flash",
+    chat:[],
+    busy:false
+  }
+};
+
+/* ---------- CSV / JSON / SQL PARSERS ---------- */
+function parseCSV(x){
+  const rows=[];let r=[],c="",q=0;
+  for(let i=0;i<x.length;i++){
+    const h=x[i];
+    if(q){
+      if(h==='"'&&x[i+1]==='"'){c+='"';i++}
+      else if(h==='"')q=0;
+      else c+=h;
+    }else if(h==='"')q=1;
+    else if(h===","){r.push(c);c=""}
+    else if(h==="\n"||h==="\r"){
+      if(h==="\r"&&x[i+1]==="\n")i++;
+      r.push(c);rows.push(r);r=[];c="";
+    }else c+=h;
+  }
+  if(c||r.length){r.push(c);rows.push(r)}
+  return rows.filter(a=>a.join("").trim()!=="");
+}
+
+function toTable(csv){
+  const rows=parseCSV(csv);
+  if(rows.length<2)throw Error("Need a header row and at least one data row.");
+  let fx=0;
+  const cols=rows[0].map((c,i)=>c.trim()||("col_"+(i+1)));
+  const body=rows.slice(1).map(r=>cols.map((_,j)=>{
+    let v=String(r[j]??"").slice(0,500);
+    if(/^[=+\-@]/.test(v)&&!/^-?\d+(\.\d+)?$/.test(v)){v="'"+v;fx++}
+    return v;
+  }));
+  if(fx)S.note=(S.note?S.note+" ":"")+fx+" cell(s) starting with = + - @ were neutralized for CSV safety.";
+  return {cols,rows:body};
+}
+
+function jsonToTable(text){
+  const parsed=JSON.parse(text);
+  const arr=Array.isArray(parsed)?parsed:(Array.isArray(parsed.data)?parsed.data:[parsed]);
+  if(!arr.length||typeof arr[0]!=="object")throw Error("JSON must be an array of objects.");
+  const colSet=new Set();
+  arr.slice(0,200).forEach(obj=>Object.keys(obj||{}).forEach(k=>colSet.add(k)));
+  const cols=[...colSet];
+  const rows=arr.map(obj=>cols.map(c=>{
+    const v=obj?.[c];
+    if(v==null)return "";
+    return typeof v==="object"?JSON.stringify(v):String(v);
+  }));
+  return {cols,rows};
+}
+
+function parseSQL(sql){
+  const tables={};
+  const re=/create\s+table\s+(?:if\s+not\s+exists\s+)?[`"[]?([a-zA-Z0-9_]+)[`"\]]?\s*\(([\s\S]*?)\)\s*;/gi;
+  let m;
+  while((m=re.exec(sql))!==null){
+    const tName=m[1];
+    const body=m[2];
+    const cols=[];const fks=[];let pk=[];
+    // split top-level commas
+    const parts=[];let cur="",depth=0;
+    for(const ch of body){
+      if(ch==="(")depth++;else if(ch===")")depth--;
+      if(ch===","&&depth===0){parts.push(cur.trim());cur=""}
+      else cur+=ch;
+    }
+    if(cur.trim())parts.push(cur.trim());
+    for(const line of parts){
+      if(/^primary\s+key\s*\(([^)]+)\)/i.test(line)){
+        pk=RegExp.$1.split(",").map(s=>s.replace(/[`"[\]\s]/g,""));
+      }else if(/^(?:constraint\s+\S+\s+)?foreign\s+key\s*\(([^)]+)\)\s+references\s+[`"[]?([a-zA-Z0-9_]+)[`"\]]?\s*\(([^)]+)\)/i.test(line)){
+        fks.push({col:RegExp.$1.replace(/[`"[\]\s]/g,""),refTable:RegExp.$2,refCol:RegExp.$3.replace(/[`"[\]\s]/g,"")});
+      }else if(/^(?:unique|key|index|check)\b/i.test(line)){
+        continue;
+      }else{
+        const cm=line.match(/^[`"[]?([a-zA-Z0-9_]+)[`"\]]?\s+([a-zA-Z0-9_]+(?:\([^)]*\))?)(.*)$/i);
+        if(cm){
+          const name=cm[1],type=cm[2].toUpperCase(),rest=cm[3]||"";
+          const notNull=/not\s+null/i.test(rest);
+          const unique=/unique/i.test(rest);
+          if(/primary\s+key/i.test(rest))pk.push(name);
+          const refM=rest.match(/references\s+[`"[]?([a-zA-Z0-9_]+)[`"\]]?\s*\(([^)]+)\)/i);
+          if(refM)fks.push({col:name,refTable:refM[1],refCol:refM[2].replace(/[`"[\]\s]/g,"")});
+          cols.push({name,type,notNull,unique});
+        }
+      }
+    }
+    tables[tName]={name:tName,cols,pk,fks};
+  }
+  return Object.keys(tables).length?tables:null;
+}
+
+/* ---------- SMART DATE & NUMBER HELPERS ---------- */
 const MO="jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
-function pd(v){v=v.trim();let m;const p=n=>String(n).padStart(2,"0"),Y=y=>y.length==2?"20"+y:y;
-if(m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/))return Y(m[3])+"-"+p(m[2])+"-"+p(m[1]);
-if(m=v.match(/^(\d{1,2}) ([A-Za-z]{3})[a-z]* (\d{2,4})$/)){const i=MO.indexOf(m[2].toLowerCase());if(i>=0)return Y(m[3])+"-"+p(i+1)+"-"+p(m[1])}return null}
-function check(tb){const F=[];for(const[n,t]of Object.entries(tb)){const i0=/^id$/i.test(t.cols[0])?1:0,seen={},d=[];
-t.rows.forEach((r,i)=>{const k=JSON.stringify(r.slice(i0).map(x=>x.trim().toLowerCase()));if(seen[k]!=null)d.push([i,seen[k]]);else seen[k]=i});
-if(d.length)F.push({k:"dup",tb:n,title:"Duplicate records in "+n,fixable:1,recs:d.map(([i,j])=>`${n} #${t.rows[i][0]} is a copy of #${t.rows[j][0]}`),fix:"Merge copies into the first record and re-point related records",d});
-const ms=[];t.rows.forEach(r=>r.forEach((v,j)=>{if(!v.trim())ms.push(`${n} #${r[0]}: "${t.cols[j]}" is empty`)}));
-if(ms.length)F.push({k:"miss",tb:n,title:"Missing values in "+n,fixable:0,recs:ms,fix:"Needs a person to decide the right value"});
-t.cols.forEach((c,j)=>{const vs=t.rows.map(r=>r[j]).filter(v=>v.trim());
-if(/date/i.test(c)){const b=t.rows.filter(r=>r[j].trim()&&!/^\d{4}-\d\d-\d\d$/.test(r[j]));if(b.length)F.push({k:"date",tb:n,col:j,title:"Dates saved as text in "+n+"."+c,fixable:b.every(r=>pd(r[j])),recs:b.map(r=>`${n} #${r[0]} ${c} = "${r[j]}"`),fix:"Convert to real dates (YYYY-MM-DD). Assumes day/month/year."})}
-else{const nu=vs.filter(v=>/^-?\d+(\.\d+)?$/.test(v)).length;if(nu&&nu<vs.length)F.push({k:"mix",tb:n,title:"Mixed types in "+n+"."+c,fixable:0,recs:t.rows.filter(r=>r[j].trim()&&!/^-?\d+(\.\d+)?$/.test(r[j])).map(r=>`${n} #${r[0]} ${c} = "${r[j]}"`),fix:"Needs a person to decide"})}
-const m=c.match(/^(.+)_id$/);const rt=m&&(tb[m[1]+"s"]||tb[m[1]]);if(rt){const ids=new Set(rt.rows.map(r=>r[0]));const bad=t.rows.filter(r=>!ids.has(r[j]));if(bad.length)F.push({k:"rel",tb:n,title:"Broken links in "+n+"."+c,fixable:0,recs:bad.map(r=>`${n} #${r[0]} points to missing id ${r[j]}`),fix:"Needs a person to decide"})}});
-const q=t.cols.indexOf("qty"),p=t.cols.indexOf("price"),o=t.cols.indexOf("total");if(q>=0&&p>=0&&o>=0){const b=t.rows.filter(r=>+r[q]*+r[p]!=+r[o]);if(b.length)F.push({k:"total",tb:n,title:"Wrong totals in "+n,fixable:0,recs:b.map(r=>`${n} #${r[0]}: ${r[q]} × ${r[p]} ≠ ${r[o]}`),fix:"Needs a person to confirm"})}}
-return F}
+function inferDateOrder(vals){
+  if(S.dateOrder!=="auto")return S.dateOrder;
+  for(const v of vals){
+    const m=v.trim().match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+    if(m){
+      const a=+m[1],b=+m[2];
+      if(a>12)return "dmy";
+      if(b>12)return "mdy";
+    }
+  }
+  return "dmy";
+}
+function parseDate(v,order="dmy"){
+  v=String(v).trim();
+  if(!v)return null;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;
+  let m;
+  const p=n=>String(n).padStart(2,"0");
+  const Y=y=>y.length===2?(+y>50?"19"+y:"20"+y):y;
+  if((m=v.match(/^(\d{4})[\/.](\d{1,2})[\/.](\d{1,2})$/)))return `${m[1]}-${p(m[2])}-${p(m[3])}`;
+  if((m=v.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/))){
+    const day=order==="mdy"?m[2]:m[1];
+    const mon=order==="mdy"?m[1]:m[2];
+    if(+mon>=1&&+mon<=12&&+day>=1&&+day<=31)return `${Y(m[3])}-${p(mon)}-${p(day)}`;
+  }
+  if((m=v.match(/^(\d{1,2})[\s\-]([A-Za-z]{3,9})[\s,\-]+(\d{2,4})$/))){
+    const i=MO.indexOf(m[2].slice(0,3).toLowerCase());
+    if(i>=0)return `${Y(m[3])}-${p(i+1)}-${p(m[1])}`;
+  }
+  if((m=v.match(/^([A-Za-z]{3,9})\s+(\d{1,2}),?\s+(\d{2,4})$/))){
+    const i=MO.indexOf(m[1].slice(0,3).toLowerCase());
+    if(i>=0)return `${Y(m[3])}-${p(i+1)}-${p(m[2])}`;
+  }
+  return null;
+}
+
+function lev(a,b){
+  if(a===b)return 0;
+  const m=a.length,n=b.length;
+  if(!m)return n;if(!n)return m;
+  const dp=Array.from({length:n+1},(_,i)=>i);
+  for(let i=1;i<=m;i++){
+    let prev=dp[0];dp[0]=i;
+    for(let j=1;j<=n;j++){
+      const tmp=dp[j];
+      dp[j]=a[i-1]===b[j-1]?prev:1+Math.min(prev,dp[j],dp[j-1]);
+      prev=tmp;
+    }
+  }
+  return dp[n];
+}
+
+function cleanCurrency(v){
+  const s=String(v).trim();
+  if(/^[₹$€£]\s*-?[\d,]+(\.\d+)?$/.test(s)||/^-?[\d]{1,3}(,\d{3})+(\.\d+)?$/.test(s)){
+    return s.replace(/[₹$€£,\s]/g,"");
+  }
+  return null;
+}
+
+/* ---------- CORE DATA QUALITY ENGINE ---------- */
+function check(tb){
+  const F=[];
+  for(const[n,t] of Object.entries(tb)){
+    const idIdx=/^id$/i.test(t.cols[0])?0:-1;
+    const startCol=idIdx===0?1:0;
+
+    // 1. Exact duplicates (ignoring id col)
+    const seen={},dupPairs=[];
+    t.rows.forEach((r,i)=>{
+      const k=JSON.stringify(r.slice(startCol).map(x=>x.trim().toLowerCase()));
+      if(seen[k]!=null)dupPairs.push([i,seen[k]]);
+      else seen[k]=i;
+    });
+    if(dupPairs.length){
+      F.push({
+        k:"dup",tb:n,title:`Exact duplicate rows in ${n}`,fixable:1,
+        recs:dupPairs.map(([i,j])=>`${n} #${t.rows[i][0]||i+1} duplicates #${t.rows[j][0]||j+1}`),
+        fix:"Merge duplicate rows into the first record and re-point related foreign keys",
+        d:dupPairs
+      });
+    }
+
+    // 2. Fuzzy / key-column duplicates (email, phone, or near-identical name)
+    const emailCol=t.cols.findIndex(c=>/email/i.test(c));
+    const nameCol=t.cols.findIndex(c=>/^(full_?)?name$/i.test(c));
+    const dupSet=new Set(dupPairs.map(p=>p[0]));
+    if(emailCol>=0){
+      const eseen={},fuz=[];
+      t.rows.forEach((r,i)=>{
+        if(dupSet.has(i))return;
+        const em=r[emailCol].trim().toLowerCase();
+        if(!em)return;
+        if(eseen[em]!=null)fuz.push([i,eseen[em],`same email "${em}"`]);
+        else eseen[em]=i;
+      });
+      if(fuz.length){
+        F.push({
+          k:"fuzzy",tb:n,title:`Duplicate email keys in ${n}`,fixable:0,
+          recs:fuz.map(([i,j,why])=>`${n} #${t.rows[i][0]||i+1} & #${t.rows[j][0]||j+1}: ${why}`),
+          fix:"Review conflicting fields before merging these records"
+        });
+      }
+    }else if(nameCol>=0&&t.rows.length<=300){
+      const fuz=[];
+      for(let i=0;i<t.rows.length;i++){
+        if(dupSet.has(i))continue;
+        const a=t.rows[i][nameCol].trim().toLowerCase();
+        if(a.length<4)continue;
+        for(let j=i+1;j<t.rows.length;j++){
+          if(dupSet.has(j))continue;
+          const b=t.rows[j][nameCol].trim().toLowerCase();
+          if(a!==b&&lev(a,b)<=2){
+            fuz.push(`${n} #${t.rows[i][0]||i+1} ("${t.rows[i][nameCol]}") ~ #${t.rows[j][0]||j+1} ("${t.rows[j][nameCol]}")`);
+          }
+        }
+      }
+      if(fuz.length){
+        F.push({
+          k:"fuzzy",tb:n,title:`Near-duplicate names in ${n}`,fixable:0,
+          recs:fuz,fix:"Verify whether these are the same entity with a typo"
+        });
+      }
+    }
+
+    // 3. Whitespace / Email casing issues
+    const wsRecs=[];
+    t.rows.forEach((r,i)=>{
+      t.cols.forEach((c,j)=>{
+        const v=r[j];
+        if(v!==v.trim()&&v.trim()!=="")wsRecs.push(`${n} #${r[0]||i+1}.${c} has leading/trailing spaces`);
+        else if(/email/i.test(c)&&v!==v.toLowerCase())wsRecs.push(`${n} #${r[0]||i+1}.${c} "${v}" has uppercase`);
+      });
+    });
+    if(wsRecs.length){
+      F.push({
+        k:"ws",tb:n,title:`Whitespace or casing issues in ${n}`,fixable:1,
+        recs:wsRecs,fix:"Trim whitespace and lowercase email addresses"
+      });
+    }
+
+    // 4. Missing values
+    const ms=[];
+    t.rows.forEach((r,i)=>r.forEach((v,j)=>{
+      if(!v.trim()||/^(null|n\/a|na|none|undefined|-)$/i.test(v.trim())){
+        ms.push(`${n} #${r[0]||i+1}: "${t.cols[j]}" is missing`);
+      }
+    }));
+    if(ms.length){
+      F.push({
+        k:"miss",tb:n,title:`Missing values in ${n}`,fixable:0,
+        recs:ms,fix:"Requires domain decision (default value, omit field, or drop row)"
+      });
+    }
+
+    // 5. Per-column checks: Dates, Currency, Mixed types, Foreign keys
+    t.cols.forEach((c,j)=>{
+      const vs=t.rows.map(r=>r[j]).filter(v=>v.trim()!=="");
+      if(!vs.length)return;
+
+      if(/date|_at$|_on$/i.test(c)){
+        const ord=inferDateOrder(vs);
+        const bad=t.rows.filter(r=>r[j].trim()&&!/^\d{4}-\d\d-\d\d$/.test(r[j].trim()));
+        if(bad.length){
+          const allFixable=bad.every(r=>parseDate(r[j],ord));
+          F.push({
+            k:"date",tb:n,col:j,ord,
+            title:`Text dates in ${n}.${c}`,fixable:allFixable?1:0,
+            recs:bad.map(r=>`${n} #${r[0]||"?"} ${c} = "${r[j]}"`),
+            fix:`Normalize to ISO 8601 (YYYY-MM-DD) using ${ord.toUpperCase()} order`
+          });
+        }
+      }else{
+        const currBad=t.rows.filter(r=>cleanCurrency(r[j])!==null);
+        if(currBad.length){
+          F.push({
+            k:"curr",tb:n,col:j,
+            title:`Formatted currency/commas in ${n}.${c}`,fixable:1,
+            recs:currBad.map(r=>`${n} #${r[0]||"?"} ${c} = "${r[j]}"`),
+            fix:"Strip currency symbols & thousands commas so MongoDB stores real numbers"
+          });
+        }else{
+          const nu=vs.filter(v=>/^-?\d+(\.\d+)?$/.test(v.trim())).length;
+          if(nu>0&&nu<vs.length){
+            F.push({
+              k:"mix",tb:n,col:j,
+              title:`Mixed types in ${n}.${c}`,fixable:0,
+              recs:t.rows.filter(r=>r[j].trim()&&!/^-?\d+(\.\d+)?$/.test(r[j].trim())).map(r=>`${n} #${r[0]||"?"} ${c} = "${r[j]}"`),
+              fix:"Convert non-numeric entries or split into separate fields"
+            });
+          }
+        }
+      }
+
+      // Foreign key check (*_id)
+      const fm=c.match(/^(.+)_id$/i);
+      const refTable=fm&&(tb[fm[1]+"s"]||tb[fm[1]]||tb[fm[1]+"es"]);
+      if(refTable){
+        const ids=new Set(refTable.rows.map(r=>r[0].trim()));
+        const bad=t.rows.filter(r=>r[j].trim()&&!ids.has(r[j].trim()));
+        if(bad.length){
+          F.push({
+            k:"rel",tb:n,col:j,
+            title:`Broken foreign keys in ${n}.${c}`,fixable:0,
+            recs:bad.map(r=>`${n} #${r[0]||"?"} points to missing ${fm[1]} id "${r[j]}"`),
+            fix:"Restore missing parent record or remove orphaned reference"
+          });
+        }
+      }
+    });
+
+    // 6. Arithmetic total check (qty * price == total)
+    const qi=t.cols.findIndex(c=>/^(qty|quantity)$/i.test(c));
+    const pi=t.cols.findIndex(c=>/^(price|unit_price)$/i.test(c));
+    const ti=t.cols.findIndex(c=>/^(total|amount)$/i.test(c));
+    if(qi>=0&&pi>=0&&ti>=0){
+      const bad=t.rows.filter(r=>{
+        const q=+(cleanCurrency(r[qi])||r[qi]);
+        const p=+(cleanCurrency(r[pi])||r[pi]);
+        const tot=+(cleanCurrency(r[ti])||r[ti]);
+        return !isNaN(q)&&!isNaN(p)&&!isNaN(tot)&&Math.abs(q*p-tot)>0.01;
+      });
+      if(bad.length){
+        F.push({
+          k:"total",tb:n,qi,pi,ti,
+          title:`Wrong totals in ${n}`,fixable:1,
+          recs:bad.map(r=>`${n} #${r[0]||"?"}: ${r[qi]} × ${r[pi]} ≠ ${r[ti]}`),
+          fix:"Recalculate total = qty × price"
+        });
+      }
+    }
+  }
+  return F;
+}
+
 const verdict=F=>!F.length?"READY":F.some(f=>!f.fixable)?"NEEDS EXPERT":"FIX FIRST";
-const bd=s=>{const c={READY:"READY","FIX FIRST":"FIX",    "NEEDS EXPERT":"EXP",UNKNOWN:"UNK"}[s],i={READY:"✔ ",FIX:"⚠ ",EXP:"✖ ",UNK:"? "}[c];return`<span class="badge ${c}">${i}${s}</span>`};
-function apply(){const tb=S.copy;S.merged=0;for(const f of check(tb)){if(!S.appr[f.k+f.tb+(f.col??"")])continue;const t=tb[f.tb];
-if(f.k=="dup"){const mp={};f.d.forEach(([i,j])=>mp[t.rows[i][0]]=t.rows[j][0]);S.merged+=f.d.length;const sg=f.tb.replace(/s$/,"")+"_id";
-for(const o of Object.values(tb)){const j=o.cols.indexOf(sg);if(j>=0)o.rows.forEach(r=>{if(mp[r[j]])r[j]=mp[r[j]]})}const dr=new Set(f.d.map(x=>x[0]));t.rows=t.rows.filter((_,i)=>!dr.has(i))}
-if(f.k=="date")t.rows.forEach(r=>{const v=pd(r[f.col]);if(!/^\d{4}-\d\d-\d\d$/.test(r[f.col])&&v)r[f.col]=v})}}
-function tests(tb){const c=tb.customers,o=tb.orders;if(!c||!o)return[{n:"Record count",exp:Object.values(S.src).reduce((a,t)=>a+t.rows.length,0),got:Object.values(tb).reduce((a,t)=>a+t.rows.length,0)+S.merged}];
-const nm=id=>(S.src.customers.rows.find(r=>r[0]==id)||[])[1];
-const cnt=()=>o.rows.filter(r=>nm(r[1])=="Asha Patil").length;
-const A=()=>{const ids=c.rows.filter(r=>r[1]=="Asha Patil").map(r=>r[0]);return o.rows.filter(r=>ids.includes(r[1])).length};
-const orders=S.src.orders.rows;const exp2=orders.filter(r=>(pd(r[2])||r[2])>="2026-03-14").length;const got2=o.rows.filter(r=>r[2]>="2026-03-14").length;
-const firstId=c.rows.find(r=>r[1]=="Asha Patil")[0];const got1=o.rows.filter(r=>r[1]==firstId).length;
-return[{n:"Orders for Asha Patil",exp:cnt(),got:got1},{n:"Orders from 14 March 2026",exp:exp2,got:got2},{n:"Sum of order totals",exp:orders.reduce((a,r)=>a+ +r[5],0),got:o.rows.reduce((a,r)=>a+ +r[5],0)}]}
-function summarize(tb){const F=check(tb);return{F,v:verdict(F),T:tests(tb)}}
+const bd=s=>{
+  const c={READY:"READY","FIX FIRST":"FIX","NEEDS EXPERT":"EXP",UNKNOWN:"UNK"}[s]||"UNK";
+  const i={READY:"✔ ",FIX:"⚠ ",EXP:"✖ ",UNK:"? "}[c];
+  return `<span class="badge ${c}">${i}${s}</span>`;
+};
+
+function apply(){
+  const tb=S.copy;
+  S.merged=0;
+  for(const f of check(tb)){
+    const key=f.k+f.tb+(f.col??"");
+    if(!S.appr[key])continue;
+    const t=tb[f.tb];
+    if(f.k==="dup"){
+      const mp={};
+      f.d.forEach(([i,j])=>{mp[t.rows[i][0]]=t.rows[j][0]});
+      S.merged+=f.d.length;
+      const sg=f.tb.replace(/s$/,"")+"_id";
+      for(const o of Object.values(tb)){
+        const j=o.cols.indexOf(sg);
+        if(j>=0)o.rows.forEach(r=>{if(mp[r[j]])r[j]=mp[r[j]]});
+      }
+      const drop=new Set(f.d.map(x=>x[0]));
+      t.rows=t.rows.filter((_,i)=>!drop.has(i));
+    }
+    if(f.k==="ws"){
+      t.rows.forEach(r=>{
+        t.cols.forEach((c,j)=>{
+          r[j]=r[j].trim();
+          if(/email/i.test(c))r[j]=r[j].toLowerCase();
+        });
+      });
+    }
+    if(f.k==="date"){
+      t.rows.forEach(r=>{
+        const v=parseDate(r[f.col],f.ord);
+        if(v)r[f.col]=v;
+      });
+    }
+    if(f.k==="curr"){
+      t.rows.forEach(r=>{
+        const v=cleanCurrency(r[f.col]);
+        if(v!==null)r[f.col]=v;
+      });
+    }
+    if(f.k==="total"){
+      t.rows.forEach(r=>{
+        const q=+(cleanCurrency(r[f.qi])||r[f.qi]);
+        const p=+(cleanCurrency(r[f.pi])||r[f.pi]);
+        if(!isNaN(q)&&!isNaN(p))r[f.ti]=String(+(q*p).toFixed(2));
+      });
+    }
+  }
+}
+
+/* ---------- REAL DATA-INTEGRITY TESTS (ANY DATASET) ---------- */
+function runIntegrityTests(tb){
+  const out=[];
+  const srcCount=Object.values(S.src).reduce((a,t)=>a+t.rows.length,0);
+  const copyCount=Object.values(tb).reduce((a,t)=>a+t.rows.length,0)+S.merged;
+  out.push({n:"Total record preservation (with merged duplicates)",exp:srcCount,got:copyCount});
+
+  for(const[name,t] of Object.entries(tb)){
+    const srcT=S.src[name];
+    // Numeric sum preservation per numeric column
+    t.cols.forEach((c,j)=>{
+      if(/^id$|_id$/i.test(c))return;
+      const srcVals=srcT.rows.map(r=>+(cleanCurrency(r[j])||r[j])).filter(v=>!isNaN(v)&&rHasVal(srcT,j));
+      if(srcVals.length>=Math.max(1,srcT.rows.length*0.6)){
+        const expSum=+srcT.rows.reduce((a,r)=>a+(+(cleanCurrency(r[j])||r[j])||0),0).toFixed(2);
+        const gotSum=+t.rows.reduce((a,r)=>a+(+(cleanCurrency(r[j])||r[j])||0),0).toFixed(2);
+        out.push({n:`Sum of ${name}.${c}`,exp:expSum,got:gotSum});
+      }
+      if(/date|_at$|_on$/i.test(c)){
+        const ord=inferDateOrder(srcT.rows.map(r=>r[j]));
+        const expIso=srcT.rows.filter(r=>parseDate(r[j],ord)).length;
+        const gotIso=t.rows.filter(r=>/^\d{4}-\d\d-\d\d$/.test(r[j].trim())).length;
+        out.push({n:`Valid ISO dates in ${name}.${c}`,exp:expIso,got:gotIso});
+      }
+    });
+  }
+  return out;
+}
+function rHasVal(t,j){return t.rows.some(r=>r[j].trim()!=="")}
+
+function summarize(tb){
+  const F=check(tb);
+  return {F,v:verdict(F),T:runIntegrityTests(tb)};
+}
+
+/* ---------- MONGODB SCHEMA, DOCUMENTS & MONGOSH GENERATOR ---------- */
+function castValue(v,colName){
+  const s=String(v).trim();
+  if(s===""||/^(null|n\/a|na|none)$/i.test(s))return null;
+  if(/^(true|false)$/i.test(s))return s.toLowerCase()==="true";
+  if(!/^0\d+$/.test(s)&&/^-?\d+(\.\d+)?$/.test(s)&&!/phone|zip|postal/i.test(colName))return Number(s);
+  return s;
+}
+
+function buildMongoDocs(tb){
+  const names=Object.keys(tb);
+  if(!names.length)return {collection:"records",docs:[],mode:"empty"};
+  // Detect parent -> child (1-to-few) relationship via *_id
+  const childMap={};
+  for(const cName of names){
+    const ct=tb[cName];
+    for(const col of ct.cols){
+      const m=col.match(/^(.+)_id$/i);
+      if(m){
+        const pName=names.find(n=>n===m[1]+"s"||n===m[1]||n===m[1]+"es");
+        if(pName&&pName!==cName){
+          childMap[pName]=childMap[pName]||[];
+          childMap[pName].push({child:cName,fk:col});
+        }
+      }
+    }
+  }
+  const rootName=Object.keys(childMap)[0]||names[0];
+  const root=tb[rootName];
+  const children=childMap[rootName]||[];
+  const docs=root.rows.map(r=>{
+    const doc={};
+    root.cols.forEach((c,j)=>{
+      const val=castValue(r[j],c);
+      if(val!==null)doc[c]=val;
+    });
+    for(const rel of children){
+      const ct=tb[rel.child];
+      const fkIdx=ct.cols.indexOf(rel.fk);
+      const pkVal=r[0];
+      doc[rel.child]=ct.rows.filter(cr=>cr[fkIdx]===pkVal).map(cr=>{
+        const sub={};
+        ct.cols.forEach((cc,cj)=>{
+          if(cj===fkIdx)return;
+          const v=castValue(cr[cj],cc);
+          if(v!==null)sub[cc]=v;
+        });
+        return sub;
+      });
+    }
+    return doc;
+  });
+  return {collection:rootName,docs,embedded:children.map(c=>c.child)};
+}
+
+function buildJsonSchema(tb){
+  const scripts=[];
+  for(const[name,t] of Object.entries(tb)){
+    const props={};const req=[];
+    t.cols.forEach((c,j)=>{
+      const vs=t.rows.map(r=>r[j].trim()).filter(Boolean);
+      const allNum=vs.length&&vs.every(v=>/^-?\d+(\.\d+)?$/.test(v)&&!/phone|zip/i.test(c));
+      const allBool=vs.length&&vs.every(v=>/^(true|false)$/i.test(v));
+      const allInt=allNum&&vs.every(v=>/^-?\d+$/.test(v));
+      const bsonType=allBool?"bool":allInt?"int":allNum?"double":"string";
+      props[c]={bsonType};
+      if(vs.length===t.rows.length)req.push(c);
+    });
+    const schema={bsonType:"object",required:req,properties:props};
+    const idx=[];
+    t.cols.forEach(c=>{
+      if(/email/i.test(c))idx.push(`db.${name}.createIndex({ "${c}": 1 }, { unique: true });`);
+      else if(/_id$|date|_at$/i.test(c))idx.push(`db.${name}.createIndex({ "${c}": 1 });`);
+    });
+    scripts.push(
+`// Collection: ${name}
+db.createCollection("${name}", {
+  validator: { $jsonSchema: ${JSON.stringify(schema,null,2)} }
+});
+${idx.join("\n")}`
+    );
+  }
+  if(S.sqlMeta){
+    for(const[name,st] of Object.entries(S.sqlMeta)){
+      if(tb[name])continue;
+      const props={};const req=[];
+      st.cols.forEach(c=>{
+        let bt="string";
+        if(/INT|SERIAL/i.test(c.type))bt="int";
+        else if(/DEC|NUM|FLOAT|DOUBLE/i.test(c.type))bt="double";
+        else if(/BOOL/i.test(c.type))bt="bool";
+        else if(/DATE|TIME/i.test(c.type))bt="date";
+        props[c.name]={bsonType:bt};
+        if(c.notNull)req.push(c.name);
+      });
+      const idx=st.cols.filter(c=>c.unique).map(c=>`db.${name}.createIndex({ "${c.name}": 1 }, { unique: true });`)
+        .concat(st.fks.map(fk=>`db.${name}.createIndex({ "${fk.col}": 1 });`));
+      scripts.push(
+`// From SQL CREATE TABLE: ${name}
+db.createCollection("${name}", {
+  validator: { $jsonSchema: ${JSON.stringify({bsonType:"object",required:req,properties:props},null,2)} }
+});
+${idx.join("\n")}`
+      );
+    }
+  }
+  return scripts.join("\n\n");
+}
+
+/* ---------- DOWNLOAD HELPERS ---------- */
+function downloadFile(filename,content,mime="text/plain;charset=utf-8"){
+  const blob=new Blob([content],{type:mime});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function tableToCSV(t){
+  const escCSV=v=>{
+    const s=String(v??"");
+    return /[",\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;
+  };
+  return [t.cols.map(escCSV).join(","),...t.rows.map(r=>r.map(escCSV).join(","))].join("\n");
+}
+
+/* ---------- OPTIONAL AI AGENT (GEMINI / OPENAI / CHROME BUILT-IN) ---------- */
+function buildContextForAI(){
+  const tb=S.copy||S.src||{};
+  const summary={
+    tables:Object.entries(tb).map(([n,t])=>({
+      name:n,
+      rowCount:t.rows.length,
+      columns:t.cols,
+      sampleRows:t.rows.slice(0,3)
+    })),
+    sqlTables:S.sqlMeta||null,
+    issues:(S.after||S.before)?.F.map(f=>({title:f.title,fixable:!!f.fixable,count:f.recs.length,sample:f.recs.slice(0,3)}))||[]
+  };
+  return JSON.stringify(summary,null,2);
+}
+
+async function askAI(promptText){
+  const ctx=buildContextForAI();
+  const sys=`You are DataPass AI, a senior MongoDB data architect and data quality engineer. Be concise, practical, and accurate. Never invent row counts or fields not in the context.\n\nDataset Context:\n${ctx}`;
+  if(S.ai.provider==="chrome"){
+    if(!window.LanguageModel)throw Error("Chrome Built-in LanguageModel API is not enabled in this browser.");
+    const session=await window.LanguageModel.create({systemPrompt:sys});
+    return await session.prompt(promptText);
+  }
+  if(!S.ai.key)throw Error("Enter an API key in 'Help & AI' first (stored only for this browser session).");
+  if(S.ai.provider==="gemini"){
+    const model=S.ai.model||"gemini-2.5-flash";
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(S.ai.key)}`,{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({contents:[{role:"user",parts:[{text:sys+"\n\nUser Question: "+promptText}]}]})
+    });
+    const data=await res.json();
+    if(!res.ok)throw Error(data.error?.message||"Gemini API error");
+    return data.candidates?.[0]?.content?.parts?.[0]?.text||"No response.";
+  }
+  if(S.ai.provider==="openai"){
+    const res=await fetch("https://api.openai.com/v1/chat/completions",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+S.ai.key},
+      body:JSON.stringify({model:S.ai.model||"gpt-4o-mini",messages:[{role:"system",content:sys},{role:"user",content:promptText}]})
+    });
+    const data=await res.json();
+    if(!res.ok)throw Error(data.error?.message||"OpenAI API error");
+    return data.choices?.[0]?.message?.content||"No response.";
+  }
+}
+
+async function sendChat(customPrompt){
+  const inp=document.getElementById("aiIn");
+  const q=(customPrompt||inp?.value||"").trim();
+  if(!q||S.ai.busy)return;
+  if(inp)inp.value="";
+  S.ai.chat.push({role:"u",text:q});
+  S.ai.busy=true;draw();
+  try{
+    const ans=await askAI(q);
+    S.ai.chat.push({role:"a",text:ans});
+  }catch(e){
+    S.ai.chat.push({role:"a",text:"Error: "+e.message});
+  }
+  S.ai.busy=false;draw();
+}
+
+/* ---------- SCAN PIPELINE ---------- */
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
-const STEPS=["Read the data","Profile each field","Find problems","Propose a MongoDB design","Migrate a sample copy (original untouched)","Run your tasks on both versions","Compare results","Revise failed designs (up to 3 tries)","Give verdict with evidence"];
-async function runScan(from=0){if(S.busy)return;const now=Date.now();S.scans=S.scans.filter(x=>now-x<60000);if(!from){if(S.scans.length>=5){S.err="Too many scans. Please wait a minute and try again.";return draw()}S.scans.push(now)}
-S.busy=1;S.err="";if(!from){S.log=[]}
-for(let i=from;i<STEPS.length;i++){S.step=i;draw();await delay(420);try{
-if(i==0&&!S.src)throw Error("No data loaded. Go to Upload first.");
-if(i==4){if(!S.run){S.copy=clone(S.src)}else apply();}
-if(i==8){const r=summarize(S.copy);if(!S.run)S.before=r;else S.after=r;S.run++}
-S.log[i]="ok"}catch(e){S.log[i]="fail";S.err=e.message;S.busy=0;S.step=i;return draw()}}
-S.step=99;S.busy=0;draw()}
+const STEPS=[
+  "Read & parse CSV / JSON / SQL",
+  "Profile columns & infer types",
+  "Detect duplicates, broken links & anomalies",
+  "Design MongoDB document schema & validators",
+  "Create isolated working copy (original untouched)",
+  "Run data-integrity verification tests",
+  "Generate verdict & exportable artifacts"
+];
+
+async function runScan(from=0){
+  if(S.busy)return;
+  S.busy=1;S.err="";
+  if(!from)S.log=[];
+  for(let i=from;i<STEPS.length;i++){
+    S.step=i;draw();
+    await delay(140);
+    try{
+      if(i===0&&!S.src&&!S.sqlMeta)throw Error("No data loaded. Go to Upload first.");
+      if(i===4&&S.src){
+        if(!S.run)S.copy=deepClone(S.src);
+        else apply();
+      }
+      if(i===6&&S.src){
+        const r=summarize(S.copy);
+        if(!S.run)S.before=r;else S.after=r;
+        S.run++;
+      }
+      S.log[i]="ok";
+    }catch(e){
+      S.log[i]="fail";S.err=e.message;S.busy=0;S.step=i;return draw();
+    }
+  }
+  S.step=99;S.busy=0;draw();
+}
+
+/* ---------- NAVIGATION & VIEWS ---------- */
 const nav=["home","new","scan","results","fixes","report","help"];
-function route(){return nav.includes(location.hash.slice(1))?location.hash.slice(1):"home"}
-function go(h){location.hash=h}
-function loadDemo(){S.src={customers:toTable(DEMO.customers),orders:toTable(DEMO.orders)};S.demo=1;S.copy=null;S.before=S.after=null;S.run=0;S.appr={};S.audit=[];S.speed=null;go("scan");setTimeout(()=>runScan(0),50)}
+const route=()=>nav.includes(location.hash.slice(1))?location.hash.slice(1):"home";
+const go=h=>{location.hash=h};
+
+function loadDemo(){
+  S.src={customers:toTable(DEMO.customers),orders:toTable(DEMO.orders)};
+  S.sqlMeta=null;S.demo=1;S.copy=null;S.before=null;S.after=null;
+  S.run=0;S.appr={};S.audit=[];S.speed=null;S.note="";S.err="";S.tab=0;
+  go("scan");setTimeout(()=>runScan(0),40);
+}
+
+function prev(tb){
+  return Object.entries(tb).map(([n,x])=>`
+    <p><b>${esc(n)}</b> (${x.rows.length} rows, ${x.cols.length} columns)</p>
+    <div class="table-wrapper" tabindex="0" role="region" aria-label="${esc(n)} preview">
+      <table>
+        <thead><tr>${x.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead>
+        <tbody>${x.rows.slice(0,5).map(r=>`<tr>${r.map((v,i)=>i===0?`<th>${esc(v)}</th>`:`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody>
+      </table>
+    </div>
+  `).join("");
+}
+
+async function handleFiles(fileList){
+  S.err="";S.note="";
+  const files=[...fileList];
+  if(!files.length)return;
+  const newSrc=S.src&&!S.demo?deepClone(S.src):{};
+  let newSql=S.sqlMeta?deepClone(S.sqlMeta):null;
+  try{
+    for(const f of files){
+      if(f.size>15*1024*1024)throw Error(`"${f.name}" exceeds 15 MB browser limit.`);
+      const text=await f.text();
+      if(/password|passwd|mongodb(\+srv)?:\/\/|connection ?string|aadhaar|card ?number|cvv|\bssn\b/i.test(text)){
+        throw Error(`"${f.name}" appears to contain secrets or sensitive IDs. Remove them first.`);
+      }
+      const base=f.name.replace(/\.[^.]+$/,"").replace(/[^a-zA-Z0-9_]/g,"_")||"table";
+      if(/\.sql$/i.test(f.name)||/^\s*create\s+table/i.test(text)){
+        const parsed=parseSQL(text);
+        if(!parsed)throw Error(`Could not parse CREATE TABLE statements in "${f.name}".`);
+        newSql={...(newSql||{}),...parsed};
+      }else if(/\.json$/i.test(f.name)||/^\s*[\[{]/.test(text)){
+        newSrc[base]=jsonToTable(text);
+      }else{
+        newSrc[base]=toTable(text);
+      }
+    }
+    S.src=Object.keys(newSrc).length?newSrc:null;
+    S.sqlMeta=newSql;
+    S.demo=0;S.copy=null;S.before=null;S.after=null;S.run=0;S.appr={};S.audit=[];S.speed=null;
+  }catch(e){S.err=e.message}
+  draw();
+}
+
+function loadPasted(){
+  S.err="";S.note="";
+  const text=document.getElementById("in").value;
+  const tName=(document.getElementById("tname").value.trim().replace(/[^a-zA-Z0-9_]/g,""))||"dataset";
+  try{
+    if(!text.trim())throw Error("Paste CSV, JSON, or SQL CREATE TABLE text first.");
+    if(text.length>15*1024*1024)throw Error("Input exceeds 15 MB.");
+    if(/password|passwd|mongodb(\+srv)?:\/\/|connection ?string|aadhaar|card ?number|cvv|\bssn\b/i.test(text)){
+      throw Error("Input appears to contain secrets or sensitive IDs. Remove them first.");
+    }
+    if(/^\s*create\s+table/i.test(text)){
+      const parsed=parseSQL(text);
+      if(!parsed)throw Error("Could not parse CREATE TABLE statements.");
+      S.sqlMeta={...(S.sqlMeta||{}),...parsed};
+    }else if(/^\s*[\[{]/.test(text)){
+      S.src={...(S.src&&!S.demo?S.src:{}),[tName]:jsonToTable(text)};
+    }else{
+      S.src={...(S.src&&!S.demo?S.src:{}),[tName]:toTable(text)};
+    }
+    S.demo=0;S.copy=null;S.before=null;S.after=null;S.run=0;S.appr={};S.audit=[];S.speed=null;
+  }catch(e){S.err=e.message}
+  draw();
+}
+
+function dec(id,v,ti){
+  S.appr[id]=v;
+  S.audit.push(`${new Date().toISOString().slice(11,19)} UTC — ${v?"Approved":"Rejected"}: ${ti}`);
+  draw();
+}
+function rerun(){S.log=[];go("scan");setTimeout(()=>runScan(0),40)}
+
+function speedTest(){
+  const c=S.copy||S.src;if(!c)return;
+  const names=Object.keys(c);
+  const o=c.orders||c[names[1]||names[0]];
+  const cu=c.customers||c[names[0]];
+  const idx=cu.rows.map(r=>r[0]);
+  const fkCol=o.cols.findIndex(col=>/_id$/i.test(col));
+  const fk=fkCol>=0?fkCol:0;
+  const emb={};
+  o.rows.forEach(r=>{(emb[r[fk]]=emb[r[fk]]||[]).push(r)});
+  let x=0;
+  const t0=performance.now();
+  for(let i=0;i<5000;i++){const id=idx[i%idx.length];x+=o.rows.filter(r=>r[fk]===id).length}
+  const t1=performance.now();
+  for(let i=0;i<5000;i++){x+=(emb[idx[i%idx.length]]||[]).length}
+  const t2=performance.now();
+  S.speed=[t1-t0,t2-t1,x];draw();
+}
+
+function buildSummaryText(){
+  const b=S.before,a=S.after;
+  const lines=[
+    "DataPass AI — Migration Readiness Report",
+    `Generated: ${new Date().toISOString()}`,
+    ""
+  ];
+  if(b){
+    lines.push(`Before Fixes: ${b.v} (${b.F.length} issue group(s))`);
+    b.F.forEach(f=>lines.push(`  - ${f.title} (${f.recs.length} record(s))`));
+    lines.push(`After Fixes: ${a?`${a.v} (${a.F.length} issue group(s))`:"Not rerun yet"}`);
+  }
+  if(S.sqlMeta){
+    lines.push(`SQL Tables Parsed: ${Object.keys(S.sqlMeta).join(", ")}`);
+  }
+  lines.push("", "Approvals Log:", ...(S.audit.length?S.audit:["  (none)"]));
+  return lines.join("\n");
+}
+
 const view={
-home:()=>`<h1>${t("tag")}</h1><p class="mut">${esc(t("warn"))}</p><div class="row"><button class="p" onclick="loadDemo()">${t("demo")}</button><button onclick="go('new')">${t("mine")}</button></div>`,
-new:()=>`<h2>${t("new")}</h2><div class="card err"><b>⚠ ${esc(t("warn"))}</b></div>
-<div class="card"><label>CSV or SQL schema (text). Max 100 KB.<br><textarea id="in" placeholder="id,name,email&#10;1,Asha,asha@example.com"></textarea></label>
-<div class="row"><input type="file" id="fl" accept=".csv,.sql,.txt"><button onclick="loadText()">Preview</button></div>
-<p><b>Tasks to test:</b></p><div>${["Orders per customer","Orders from 14 March","Sum of totals"].map(x=>`<label><input type="checkbox" checked> ${x}</label><br>`).join("")}</div><small>Tasks run fully on the demo shop. For your own CSV, only a record count test runs; others show UNKNOWN.</small></div>
-${S.err?`<div class="card err" role="alert">${esc(S.err)}</div>`:""}${S.src&&!S.demo?`<div class="card"><b>Preview</b>${prev(S.src)}${S.note?`<p>${esc(S.note)}</p>`:""}<button class="p" onclick="go('scan');setTimeout(()=>runScan(0),50)">${t("go")}</button></div>`:""}`,
-scan:()=>{if(!S.src)return`<p>${t("empty")}</p><button class="p" onclick="loadDemo()">${t("demo")}</button>`;
-return`<h2>${t("scan")} ${S.run?"(run "+(S.run+(S.busy?1:0))+")":""}</h2><ol style="padding-left:0;list-style:none">${STEPS.map((s,i)=>{const st=S.log[i]=="fail"?"✖ Failed":S.log[i]=="ok"?"✔ Done":S.step==i&&S.busy?"… Running":"○ Waiting";return`<li class="card ${S.log[i]=="fail"?"err":""}"><b>${i+1}. ${s}</b> <span class="mut">— ${st}</span></li>`}).join("")}</ol>
-${S.err?`<div class="card err" role="alert">${esc(S.err)}</div>`:""}<div class="row">${S.log.includes("fail")?`<button class="p" onclick="runScan(${S.step})">Retry this step</button>`:""}${S.step==99?`<button class="p" onclick="go('results')">${t("results")} →</button>`:""}</div>`},
-results:()=>{const r=S.after||S.before;if(!r)return`<p>${t("empty")}</p>`;const tb=["What Will Break","Design","MongoDB Features","Speed Test"];
-let b="";if(S.tab==0)b=`<p>Verdict: ${bd(r.v)}</p><div class="wrap"><table><tr><th>Check</th><th>Result</th><th>Records</th></tr>${R.map(k=>{if(k=="lost"){const T=r.T[0];return`<tr><td>${KN[k]}</td><td>${bd("READY")} 0 lost</td><td>${S.merged?S.merged+" merged by approved fix":"none changed"}</td></tr>`}const f=r.F.filter(x=>x.k==k);return`<tr><td>${KN[k]}</td><td>${f.length?bd(f.some(x=>!x.fixable)?"NEEDS EXPERT":"FIX FIRST")+" found":"✔ none found"}</td><td>${esc(f.flatMap(x=>x.recs).join("; "))||"—"}</td></tr>`}).join("")}</table></div><h2>Task results (source vs MongoDB copy)</h2><div class="wrap"><table><tr><th>Task</th><th>Expected</th><th>Copy gave</th><th></th></tr>${r.T.map(x=>`<tr><td>${esc(x.n)}</td><td>${x.exp}</td><td>${x.got}</td><td>${x.exp==x.got?"✔ match":"✖ differs"}</td></tr>`).join("")}</table></div>`;
-if(S.tab==1){const tbl=S.copy,k=Object.keys(tbl)[0],t0=tbl[k],doc={};t0.cols.forEach((c,j)=>doc[c]=t0.rows[0][j]);if(tbl.customers&&tbl.orders){const id=tbl.customers.rows[0][0];doc.orders=tbl.orders.rows.filter(r=>r[1]==id).map(r=>({id:r[0],order_date:r[2],total:+r[5]}))}b=`<p>Each ${esc(k.replace(/s$/,""))} becomes one <b>document</b> (a record stored as JSON). Orders go inside their customer, so one read gets both.</p><pre>${esc(JSON.stringify(doc,null,2))}</pre><p class="mut">Design attempt 1 of 3 ${r.v=="READY"?"passed all tests.":"is sound, but the data must be fixed first, so no redesign helps."}</p>`}
-if(S.tab==2){const em=S.copy.customers?new Set(S.copy.customers.rows.map(r=>r[2])).size==S.copy.customers.rows.length:null;const U=x=>x==null?bd("UNKNOWN"):x?bd("READY")+" would pass":bd("FIX FIRST")+" would fail";b=`<div class="wrap"><table><tr><th>Feature</th><th>Status</th></tr><tr><td>Unique index on email</td><td>${U(em)} (checked on the sample)</td></tr><tr><td>Schema validation</td><td>${bd("UNKNOWN")} not run here</td></tr><tr><td>Vector Search on past_cases</td><td>${bd("UNKNOWN")} needs Atlas</td></tr><tr><td>24-hour expiry of uploaded samples</td><td>${bd("UNKNOWN")} needs Atlas</td></tr><tr><td>Agent memory per project</td><td>${bd("UNKNOWN")} needs Atlas</td></tr></table></div><p class="mut">This preview is not connected to MongoDB Atlas.</p>`}
-if(S.tab==3){b=`<p>Times measured in your browser on this tiny sample. They are <b>not</b> MongoDB speeds.</p><button class="p" onclick="speed()">Run speed test</button>${S.speed?`<div class="wrap"><table><tr><th>Method (5,000 lookups)</th><th>Measured</th></tr><tr><td>Join orders to customer by scanning</td><td>${S.speed[0].toFixed(2)} ms</td></tr><tr><td>Read orders already inside customer</td><td>${S.speed[1].toFixed(2)} ms</td></tr></table></div>`:`<p>${bd("UNKNOWN")} not tested yet</p>`}<p>MongoDB Atlas speed: ${bd("UNKNOWN")}</p>`}
-return`<h2>${t("results")} ${bd(r.v)}</h2><div class="tabs" role="tablist">${tb.map((x,i)=>`<button class="${S.tab==i?"on":""}" onclick="S.tab=${i};draw()">${x}</button>`).join("")}</div><div class="card">${b}</div><button class="p" onclick="go('fixes')">${t("fixes")} →</button>`},
-fixes:()=>{if(!S.before)return`<p>${t("empty")}</p>`;const F=check(S.copy);if(!F.length)return`<div class="card">${bd("READY")} No open issues.</div><button class="p" onclick="go('report')">${t("report")} →</button>`;
-return`<h2>${t("fixes")}</h2><p class="mut">Nothing changes until you approve. Your original data is never edited; fixes go to the copy only.</p>${F.map(f=>{const id=f.k+f.tb+(f.col??""),a=S.appr[id];return`<div class="card"><b>${esc(f.title)}</b> ${bd(f.fixable?"FIX FIRST":"NEEDS EXPERT")}<p><b>Affected records:</b></p><ul>${f.recs.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p><b>Proposed change:</b> ${esc(f.fix)}</p>${f.fixable?`<div class="row"><button class="${a===true?"p":""}" onclick="dec('${id}',true,'${esc(f.title).replace(/'/g,"")}')">✔ ${t("ok")}</button><button class="${a===false?"p":""}" onclick="dec('${id}',false,'${esc(f.title).replace(/'/g,"")}')">✖ ${t("no")}</button></div>`:"<p>This needs a person to decide. It cannot be auto-fixed.</p>"}</div>`}).join("")}<button class="p" ${Object.values(S.appr).includes(true)?"":"disabled"} onclick="rerun()">${t("rerun")}</button>`},
-report:()=>{if(!S.before)return`<p>${t("empty")}</p>`;const a=S.after,b=S.before,txt=sum();return`<h2>${t("report")}</h2><div class="wrap"><table><tr><th></th><th>Before</th><th>After</th></tr><tr><td>Verdict</td><td>${bd(b.v)}</td><td>${a?bd(a.v):bd("UNKNOWN")}</td></tr><tr><td>Open issues</td><td>${b.F.length}</td><td>${a?a.F.length:"UNKNOWN"}</td></tr><tr><td>Tasks matching</td><td>${b.T.filter(x=>x.exp==x.got).length}/${b.T.length}</td><td>${a?a.T.filter(x=>x.exp==x.got).length+"/"+a.T.length:"UNKNOWN"}</td></tr></table></div><h2>Approvals log</h2>${S.audit.length?`<ul>${S.audit.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"<p>No approvals yet.</p>"}<h2>Summary</h2><textarea id="sm" readonly>${esc(txt)}</textarea><div class="row"><button class="p" onclick="cp()">Copy summary</button><button onclick="delP()">${t("del")}</button></div><small>Downloads are blocked on this page, so copy the summary instead.</small>`},
-help:()=>`<h2>${t("help")}</h2><div class="card"><p><b>MongoDB</b> stores data as flexible <b>documents</b> instead of table rows.</p><p><b>Duplicate</b>: the same thing saved twice. <b>Text date</b>: a date saved as plain words, so it cannot be sorted properly. <b>Broken relationship</b>: a record pointing to something that does not exist.</p><p><b>READY</b> = safe to try. <b>FIX FIRST</b> = fixable issues found. <b>NEEDS EXPERT</b> = a person must decide. <b>UNKNOWN</b> = not tested.</p></div><div class="card"><b>Limits</b><ul><li>This preview runs entirely in your browser. No server, no MongoDB Atlas, nothing is uploaded or stored.</li><li>Only CSV is checked. SQL schema text is accepted but not analysed.</li><li>Hindi and Marathi cover the main interface; findings are in English.</li><li>Speeds shown are measured in the browser, never estimates.</li></ul></div>`};
-function prev(tb){return Object.entries(tb).map(([n,x])=>`<p><b>${esc(n)}</b> (${x.rows.length} rows)</p><div class="wrap"><table><tr>${x.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${x.rows.slice(0,5).map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table></div>`).join("")}
-function loadText(){const f=document.getElementById("fl").files[0];const run=x=>{try{S.err="";if(x.length>102400)throw Error("File is too big. Maximum is 100 KB.");if(/password|passwd|mongodb(\+srv)?:\/\/|connection ?string|aadhaar|card ?number|cvv|\bssn\b/i.test(x))throw Error("This looks like it has passwords, connection strings, or ID or payment details. Please remove them and use fictional data.");if(/^\s*create\s+table/i.test(x)){S.src=null;throw Error("SQL schema noticed: "+((x.match(/create\s+table/gi)||[]).length)+" table(s), "+((x.match(/foreign\s+key/gi)||[]).length)+" foreign key(s). Full SQL checks need an expert: "+"NEEDS EXPERT. Please paste CSV to scan.")}S.src={data:toTable(x)};S.demo=0;S.copy=null;S.before=S.after=null;S.run=0;S.appr={}}catch(e){S.err=e.message}draw()};
-if(f){if(f.size>102400){S.err="File is too big. Maximum is 100 KB.";return draw()}if(!/\.(csv|sql|txt)$/i.test(f.name)){S.err="Only .csv, .sql or .txt files.";return draw()}f.text().then(run)}else run(document.getElementById("in").value)}
-function dec(id,v,ti){S.appr[id]=v;S.audit.push(new Date().toISOString().slice(11,19)+" UTC — "+(v?"Approved":"Rejected")+": "+ti);draw()}
-function rerun(){S.log=[];go("scan");setTimeout(()=>runScan(0),50)}
-function speed(){const c=S.copy,o=c.orders||Object.values(c)[0];const cu=c.customers||o;const idx=cu.rows.map(r=>r[0]);const emb={};o.rows.forEach(r=>{(emb[r[1]||r[0]]=emb[r[1]||r[0]]||[]).push(r)});let x=0;const t0=performance.now();for(let i=0;i<5000;i++){const id=idx[i%idx.length];x+=o.rows.filter(r=>r[1]==id).length}const t1=performance.now();for(let i=0;i<5000;i++){x+=(emb[idx[i%idx.length]]||[]).length}const t2=performance.now();S.speed=[t1-t0,t2-t1];draw()}
-function sum(){const b=S.before,a=S.after;return`DataPass AI summary\nBefore: ${b.v} (${b.F.length} issues)\n${b.F.map(f=>"- "+f.title+": "+f.recs.join("; ")).join("\n")}\nAfter: ${a?a.v+" ("+a.F.length+" issues)":"UNKNOWN (not rerun)"}\nApprovals:\n${S.audit.join("\n")||"none"}\nNote: sample copy only, original data untouched. Atlas features not tested (UNKNOWN).`}
-function cp(){const e=document.getElementById("sm");e.select();try{navigator.clipboard.writeText(e.value)}catch(_){}}
-function delP(){S={...S,demo:0,src:null,copy:null,before:null,after:null,appr:{},run:0,step:-1,log:[],audit:[],speed:null,err:"",busy:0};go("home");draw()}
-function draw(){const r=route();document.getElementById("nav").innerHTML=nav.map(n=>`<a href="#${n}" class="${n==r?"on":""}">${t(n)}</a>`).join("");
-try{document.getElementById("app").innerHTML=view[r]()}catch(e){document.getElementById("app").innerHTML=`<div class="card err" role="alert">Something went wrong: ${esc(e.message)}</div>`}
-const n=document.getElementById("in");}
+  home:()=>`
+    <div class="card">
+      <h1>DataPass AI</h1>
+      <p>${esc(t("tag"))}</p>
+      <div class="row">
+        <button class="p" onclick="loadDemo()">${esc(t("demo"))}</button>
+        <button onclick="go('new')">${esc(t("mine"))}</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card"><b>1. Multi-File CSV, JSON & SQL</b><p class="mut">Upload multiple related CSVs (up to 15 MB), JSON arrays, or SQL <code>CREATE TABLE</code> schemas.</p></div>
+      <div class="card"><b>2. Real Quality & Link Checks</b><p class="mut">Detects exact & fuzzy duplicates, broken foreign keys, text dates, currency strings, mixed types, and wrong totals.</p></div>
+      <div class="card"><b>3. Export Ready for MongoDB</b><p class="mut">Download cleaned CSVs, embedded MongoDB JSON/NDJSON for <code>mongoimport</code>, and <code>mongosh</code> validators & indexes.</p></div>
+      <div class="card"><b>4. Optional AI Architect</b><p class="mut">Connect your own Gemini, OpenAI, or Chrome Built-in AI key for custom schema advice and aggregation queries.</p></div>
+    </div>
+    <div class="card warn"><small>${esc(t("warn"))}</small></div>
+  `,
+
+  new:()=>`
+    <h2>${esc(t("new"))}</h2>
+    <div class="card">
+      <div id="dz" class="dropzone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="event.preventDefault();this.classList.remove('drag');handleFiles(event.dataTransfer.files)">
+        <p><b>Drag & drop CSV, JSON, or SQL files here</b> (multiple files supported for cross-table foreign key checks)</p>
+        <input type="file" id="fl" accept=".csv,.tsv,.json,.sql,.txt" multiple onchange="handleFiles(this.files)">
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label>Date format:
+          <select onchange="S.dateOrder=this.value">
+            <option value="auto" ${S.dateOrder==="auto"?"selected":""}>Auto-detect (DMY/MDY)</option>
+            <option value="dmy" ${S.dateOrder==="dmy"?"selected":""}>DD/MM/YYYY (Intl)</option>
+            <option value="mdy" ${S.dateOrder==="mdy"?"selected":""}>MM/DD/YYYY (US)</option>
+          </select>
+        </label>
+        ${S.src||S.sqlMeta?`<button class="bad" onclick="S.src=null;S.sqlMeta=null;S.copy=null;S.before=null;S.after=null;draw()">Clear loaded files</button>`:""}
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Or paste CSV / JSON / SQL text</h3>
+      <div class="row" style="margin-bottom:8px">
+        <input type="text" id="tname" placeholder="Table name (e.g. customers)" style="max-width:260px">
+        <button onclick="loadPasted()">Add pasted data</button>
+      </div>
+      <textarea id="in" placeholder="id,name,email&#10;1,Asha,asha@example.com&#10;&#10;-- or paste CREATE TABLE customers (...);"></textarea>
+    </div>
+
+    ${S.err?`<div class="card err" role="alert">${esc(S.err)}</div>`:""}
+    ${S.note?`<div class="card warn">${esc(S.note)}</div>`:""}
+
+    ${S.src||S.sqlMeta?`
+      <div class="card okbox">
+        <h3>Loaded Workspace</h3>
+        ${S.src?prev(S.src):""}
+        ${S.sqlMeta?`<p><b>Parsed SQL Tables:</b> ${Object.keys(S.sqlMeta).map(k=>`<code>${esc(k)}</code> (${S.sqlMeta[k].cols.length} cols, ${S.sqlMeta[k].fks.length} FKs)`).join(", ")}</p>`:""}
+        <div class="row" style="margin-top:12px">
+          <button class="p" onclick="go('scan');setTimeout(()=>runScan(0),40)">${esc(t("go"))} →</button>
+        </div>
+      </div>
+    `:""}
+  `,
+
+  scan:()=>{
+    if(!S.src&&!S.sqlMeta)return `<div class="card"><p>${esc(t("empty"))}</p><button class="p" onclick="loadDemo()">${esc(t("demo"))}</button></div>`;
+    return `
+      <h2>${esc(t("scan"))} ${S.run?`(run ${S.run+(S.busy?1:0)})`:""}</h2>
+      <ol style="padding-left:0;list-style:none">
+        ${STEPS.map((s,i)=>{
+          const st=S.log[i]==="fail"?"✖ Failed":S.log[i]==="ok"?"✔ Done":S.step===i&&S.busy?"… Running":"○ Waiting";
+          return `<li class="card ${S.log[i]==="fail"?"err":""}"><b>${i+1}. ${esc(s)}</b> <span class="mut">— ${st}</span></li>`;
+        }).join("")}
+      </ol>
+      ${S.err?`<div class="card err" role="alert">${esc(S.err)}</div>`:""}
+      <div class="row">
+        ${S.log.includes("fail")?`<button class="p" onclick="runScan(${S.step})">Retry</button>`:""}
+        ${S.step===99?`<button class="p" onclick="go('results')">View ${esc(t("results"))} →</button>`:""}
+      </div>
+    `;
+  },
+
+  results:()=>{
+    if(!S.before&&!S.sqlMeta)return `<div class="card"><p>${esc(t("empty"))}</p><button class="p" onclick="loadDemo()">${esc(t("demo"))}</button></div>`;
+    const r=S.after||S.before;
+    const tbTabs=["Issues & Integrity","MongoDB Document Model","Validators & Indexes","Speed Benchmark","AI Architect"];
+    let body="";
+
+    if(S.tab===0){
+      if(!r){
+        body=`<p>SQL Schema only mode — switch to <b>Validators & Indexes</b> to view your generated MongoDB schema.</p>`;
+      }else{
+        body=`
+          <p>Overall Verdict: ${bd(r.v)}</p>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Quality checks summary">
+            <table>
+              <thead><tr><th>Check</th><th>Status</th><th>Details</th></tr></thead>
+              <tbody>
+                ${R.map(k=>{
+                  if(k==="lost")return `<tr><th>${KN[k]}</th><td>${bd("READY")}</td><td>${S.merged?S.merged+" duplicate(s) merged on copy":"No records lost"}</td></tr>`;
+                  const f=r.F.filter(x=>x.k===k);
+                  return `<tr><th>${KN[k]}</th><td>${f.length?bd(f.some(x=>!x.fixable)?"NEEDS EXPERT":"FIX FIRST"):"✔ Clean"}</td><td>${esc(f.flatMap(x=>x.recs).slice(0,4).join("; "))||"—"}</td></tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+          <h3>Data-Integrity Verification (Original vs Cleaned Copy)</h3>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Integrity verification">
+            <table>
+              <thead><tr><th>Test</th><th>Expected</th><th>Copy Result</th><th>Match</th></tr></thead>
+              <tbody>
+                ${r.T.map(x=>`<tr><th>${esc(x.n)}</th><td>${x.exp}</td><td>${x.got}</td><td>${x.exp===x.got?"✔ Match":"✖ Differs"}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+    }else if(S.tab===1){
+      if(!S.copy){
+        body=`<p class="mut">Upload CSV/JSON data to preview live embedded MongoDB JSON documents.</p>`;
+      }else{
+        const mg=buildMongoDocs(S.copy);
+        body=`
+          <p>Primary collection: <b>${esc(mg.collection)}</b> (${mg.docs.length} documents)${mg.embedded.length?` — embedding <code>${esc(mg.embedded.join(", "))}</code>`:""}.</p>
+          <pre>${esc(JSON.stringify(mg.docs.slice(0,2),null,2))}</pre>
+          <div class="row">
+            <button class="p" onclick="const m=buildMongoDocs(S.copy);downloadFile(m.collection+'.mongodb.json',JSON.stringify(m.docs,null,2),'application/json')">Download MongoDB JSON</button>
+            <button onclick="const m=buildMongoDocs(S.copy);downloadFile(m.collection+'.ndjson',m.docs.map(d=>JSON.stringify(d)).join('\\n'),'application/x-ndjson')">Download NDJSON (mongoimport)</button>
+          </div>
+        `;
+      }
+    }else if(S.tab===2){
+      const script=buildJsonSchema(S.copy||{});
+      body=`
+        <p>Generated <code>$jsonSchema</code> validators and recommended indexes for <code>mongosh</code>:</p>
+        <pre>${esc(script)}</pre>
+        <button class="p" onclick="downloadFile('mongodb-setup.js',buildJsonSchema(S.copy||{}),'application/javascript')">Download mongosh Setup Script (.js)</button>
+      `;
+    }else if(S.tab===3){
+      body=`
+        <p>Measures 5,000 in-memory lookups on your loaded data: scanning flat rows (SQL join style) vs pre-embedded document lookup (MongoDB style).</p>
+        <button class="p" onclick="speedTest()">Run Benchmark</button>
+        ${S.speed?`
+          <div class="table-wrapper" style="margin-top:10px" tabindex="0" role="region" aria-label="Speed benchmark">
+            <table>
+              <thead><tr><th>Lookup Method (5,000 iterations)</th><th>Measured Time</th></tr></thead>
+              <tbody>
+                <tr><th>Flat table scan (join)</th><td>${S.speed[0].toFixed(2)} ms</td></tr>
+                <tr><th>Embedded document lookup</th><td>${S.speed[1].toFixed(2)} ms</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `:`<p class="mut" style="margin-top:8px">Click Run Benchmark to measure on your current dataset.</p>`}
+      `;
+    }else if(S.tab===4){
+      const hasKey=S.ai.provider==="chrome"||!!S.ai.key;
+      body=`
+        <p class="mut">${hasKey?`Connected to <b>${esc(S.ai.provider)}</b>. Ask anything about your schema, anomalies, or MongoDB queries.`:`No AI key configured yet. Add a Gemini or OpenAI key in <b>Help & AI</b> (or use Chrome Built-in AI) to enable LLM reasoning.`}</p>
+        <div class="row" style="margin-bottom:10px">
+          <button onclick="sendChat('Recommend whether to embed or reference my tables in MongoDB and explain why.')">Suggest Embed vs Reference</button>
+          <button onclick="sendChat('Write 3 useful mongosh aggregation pipelines for this dataset.')">Generate Aggregation Pipelines</button>
+          <button onclick="sendChat('What are the biggest data-quality risks in my current issues list?')">Explain Data Risks</button>
+        </div>
+        <div class="chatlog">
+          ${S.ai.chat.map(m=>`<div class="msg ${m.role}">${esc(m.text)}</div>`).join("")}
+          ${S.ai.busy?`<div class="msg a">Thinking…</div>`:""}
+        </div>
+        <div class="row">
+          <input type="text" id="aiIn" placeholder="Ask DataPass AI about your schema or data..." onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="p" ${S.ai.busy?"disabled":""} onclick="sendChat()">Ask AI</button>
+        </div>
+      `;
+    }
+
+    return `
+      <h2>${esc(t("results"))} ${r?bd(r.v):""}</h2>
+      <div class="tabs" role="tablist">
+        ${tbTabs.map((x,i)=>`<button role="tab" aria-selected="${S.tab===i}" class="${S.tab===i?"on":""}" onclick="S.tab=${i};draw()">${esc(x)}</button>`).join("")}
+      </div>
+      <div class="card">${body}</div>
+      <div class="row">
+        ${r&&r.F.length?`<button class="p" onclick="go('fixes')">Review Fixes (${r.F.length}) →</button>`:""}
+        <button onclick="go('report')">${esc(t("report"))} →</button>
+      </div>
+    `;
+  },
+
+  fixes:()=>{
+    if(!S.before)return `<div class="card"><p>${esc(t("empty"))}</p></div>`;
+    const F=check(S.copy);
+    if(!F.length)return `<div class="card okbox">${bd("READY")} No open issues remaining!</div><button class="p" onclick="go('report')">${esc(t("report"))} →</button>`;
+    const hasApproved=Object.values(S.appr).includes(true);
+    return `
+      <h2>${esc(t("fixes"))}</h2>
+      <p class="mut">Your original uploaded data is untouched. Approved fixes apply only to the working copy.</p>
+      <div class="row" style="margin-bottom:10px">
+        <button onclick="F_approveAll()">Approve all auto-fixable</button>
+      </div>
+      ${F.map(f=>{
+        const id=f.k+f.tb+(f.col??"");
+        const a=S.appr[id];
+        return `
+          <div class="card">
+            <div class="row" style="justify-content:space-between">
+              <b>${esc(f.title)}</b>
+              ${bd(f.fixable?"FIX FIRST":"NEEDS EXPERT")}
+            </div>
+            <p><small>Affected (${f.recs.length}):</small></p>
+            <ul>${f.recs.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join("")}${f.recs.length>8?`<li class="mut">…and ${f.recs.length-8} more</li>`:""}</ul>
+            <p><b>Proposed change:</b> ${esc(f.fix)}</p>
+            ${f.fixable?`
+              <div class="row">
+                <button class="${a===true?"p":""} ok" onclick="dec('${id}',true,'${esc(f.title).replace(/'/g,"")}')">✔ ${esc(t("ok"))}</button>
+                <button class="${a===false?"p":""} bad" onclick="dec('${id}',false,'${esc(f.title).replace(/'/g,"")}')">✖ ${esc(t("no"))}</button>
+              </div>
+            `:`<p class="mut">Manual decision required — cannot be auto-fixed safely.</p>`}
+          </div>
+        `;
+      }).join("")}
+      <button class="p" ${hasApproved?"":"disabled"} onclick="rerun()">${esc(t("rerun"))}</button>
+    `;
+  },
+
+  report:()=>{
+    if(!S.before&&!S.sqlMeta)return `<div class="card"><p>${esc(t("empty"))}</p></div>`;
+    const b=S.before,a=S.after,txt=buildSummaryText();
+    return `
+      <h2>${esc(t("report"))}</h2>
+      ${b?`
+        <div class="card">
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Before and after comparison">
+            <table>
+              <thead><tr><th>Metric</th><th>Before</th><th>After</th></tr></thead>
+              <tbody>
+                <tr><th>Verdict</th><td>${bd(b.v)}</td><td>${a?bd(a.v):bd("UNKNOWN")}</td></tr>
+                <tr><th>Open issue groups</th><td>${b.F.length}</td><td>${a?a.F.length:"Not rerun"}</td></tr>
+                <tr><th>Integrity tests passing</th><td>${b.T.filter(x=>x.exp===x.got).length}/${b.T.length}</td><td>${a?`${a.T.filter(x=>x.exp===x.got).length}/${a.T.length}`:"Not rerun"}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `:""}
+      <div class="card">
+        <h3>Download Ready-to-Use Files</h3>
+        <div class="row">
+          ${S.copy?Object.keys(S.copy).map(n=>`<button class="p" onclick="downloadFile('${esc(n)}_clean.csv',tableToCSV(S.copy['${esc(n)}']),'text/csv')">Download ${esc(n)}_clean.csv</button>`).join(""):""}
+          ${S.copy?`<button onclick="const m=buildMongoDocs(S.copy);downloadFile(m.collection+'.mongodb.json',JSON.stringify(m.docs,null,2),'application/json')">Download MongoDB JSON</button>`:""}
+          <button onclick="downloadFile('mongodb-setup.js',buildJsonSchema(S.copy||{}),'application/javascript')">Download mongosh Schema (.js)</button>
+          <button onclick="downloadFile('datapass-report.txt',buildSummaryText())">Download Report (.txt)</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Approvals Audit Log</h3>
+        ${S.audit.length?`<ul>${S.audit.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="mut">No fix approvals recorded yet.</p>`}
+        <h3>Summary</h3>
+        <textarea id="sm" readonly>${esc(txt)}</textarea>
+        <div class="row" style="margin-top:8px">
+          <button onclick="navigator.clipboard?.writeText(document.getElementById('sm').value)">Copy Summary</button>
+          <button class="bad" onclick="delP()">${esc(t("del"))}</button>
+        </div>
+      </div>
+    `;
+  },
+
+  help:()=>`
+    <h2>${esc(t("help"))}</h2>
+    <div class="card">
+      <h3>Optional AI Architect Settings (BYOK)</h3>
+      <p class="mut">Your API key stays in your browser's <code>sessionStorage</code> and is sent only to your chosen AI provider. Core scanning, cleaning, SQL parsing, and exports work 100% without any key.</p>
+      <div class="grid">
+        <label>Provider
+          <select onchange="S.ai.provider=this.value;draw()">
+            <option value="gemini" ${S.ai.provider==="gemini"?"selected":""}>Google Gemini (Free tier available)</option>
+            <option value="openai" ${S.ai.provider==="openai"?"selected":""}>OpenAI</option>
+            <option value="chrome" ${S.ai.provider==="chrome"?"selected":""}>Chrome Built-in AI (On-device)</option>
+          </select>
+        </label>
+        <label>Model
+          <input type="text" value="${esc(S.ai.model)}" onchange="S.ai.model=this.value" placeholder="gemini-2.5-flash">
+        </label>
+      </div>
+      ${S.ai.provider!=="chrome"?`
+        <div class="row" style="margin-top:10px">
+          <input type="password" id="aikey" value="${esc(S.ai.key)}" placeholder="Paste API key..." style="max-width:420px">
+          <button class="p" onclick="S.ai.key=document.getElementById('aikey').value.trim();sessionStorage.setItem('dp_ai_key',S.ai.key);draw()">Save for Session</button>
+          <button onclick="S.ai.key='';sessionStorage.removeItem('dp_ai_key');draw()">Clear Key</button>
+        </div>
+      `:`<p class="mut">Uses <code>window.LanguageModel</code> if enabled in Chrome.</p>`}
+    </div>
+    <div class="card">
+      <h3>How DataPass AI Works</h3>
+      <ul>
+        <li><b>READY</b>: No issues detected; safe to import into MongoDB.</li>
+        <li><b>FIX FIRST</b>: Deterministic issues found (exact duplicates, text dates, currency formatting, whitespace, wrong totals) that you can approve on the working copy.</li>
+        <li><b>NEEDS EXPERT</b>: Ambiguous issues (broken foreign keys, missing required values, mixed column types, fuzzy key conflicts) requiring human review.</li>
+        <li><b>Real MongoDB Server Mode:</b> Clone the GitHub repo and run the included <code>server/</code> (Node + Express + MongoDB driver) to connect directly to MongoDB Atlas.</li>
+      </ul>
+    </div>
+  `
+};
+
+function F_approveAll(){
+  if(!S.copy)return;
+  for(const f of check(S.copy)){
+    if(f.fixable){
+      const id=f.k+f.tb+(f.col??"");
+      if(S.appr[id]!==true){
+        S.appr[id]=true;
+        S.audit.push(`${new Date().toISOString().slice(11,19)} UTC — Approved: ${f.title}`);
+      }
+    }
+  }
+  draw();
+}
+
+function delP(){
+  S.demo=0;S.src=null;S.sqlMeta=null;S.copy=null;S.before=null;S.after=null;
+  S.appr={};S.run=0;S.step=-1;S.log=[];S.audit=[];S.speed=null;S.err="";S.note="";S.busy=0;
+  go("home");draw();
+}
+
+function draw(){
+  const r=route();
+  document.getElementById("nav").innerHTML=nav.map(n=>`<a href="#${n}" class="${n===r?"on":""}">${esc(t(n))}</a>`).join("");
+  document.getElementById("aiPill").textContent=S.ai.key||S.ai.provider==="chrome"?`AI: ${S.ai.provider}`:"Rule Engine";
+  try{
+    document.getElementById("app").innerHTML=view[r]();
+  }catch(e){
+    document.getElementById("app").innerHTML=`<div class="card err" role="alert">Error: ${esc(e.message)}</div>`;
+  }
+}
+
 document.getElementById("lang").onchange=e=>{L=e.target.value;document.documentElement.lang=L;draw()};
-document.getElementById("th").onclick=()=>{const d=document.documentElement,dk=d.dataset.theme?d.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dk?"light":"dark"};
-addEventListener("hashchange",draw);draw();
-</script></body></html>
+document.getElementById("th").onclick=()=>{
+  const d=document.documentElement;
+  const dk=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+  d.dataset.theme=dk?"light":"dark";
+};
+addEventListener("hashchange",draw);
+draw();
+</script>
+</body>
+</html>

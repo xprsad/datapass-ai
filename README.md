@@ -1,24 +1,33 @@
 # DataPass AI
 
-An agent that checks whether spreadsheet (CSV) data is ready to move to MongoDB. It finds duplicates, missing values, broken links, mixed types, text dates and wrong totals, proposes fixes, and only changes a sample copy after you approve.
+An interactive data-readiness and migration agent that checks whether spreadsheet (CSV), JSON, or SQL (`CREATE TABLE`) data is ready to move to MongoDB. It detects exact and fuzzy duplicates, missing values, broken foreign keys, mixed types, text dates, currency formatting, and arithmetic mismatches, proposes fixes on an isolated copy after user approval, verifies data integrity, and exports production-ready files.
 
-- `index.html` is the project website with a live demo.
-- `app/index.html` is the full 7-screen app (Home, Upload, Scan, Results, Fixes, Report, Help). English, Hindi, Marathi.
+- **Live Website & Demo:** https://xprsad.github.io/datapass-ai/
+- **Full 7-Screen App:** https://xprsad.github.io/datapass-ai/app/
+- **Source Code:** https://github.com/xprsad/datapass-ai
 
-## Run it
-Open `index.html` in a browser. No install and no server needed.
+## Capabilities
+- **Multi-File Upload (CSV, TSV, JSON, SQL):** Drag and drop multiple related tables (up to 15 MB per file) for cross-table foreign-key (`*_id`) checks, or paste SQL `CREATE TABLE` schemas.
+- **Smart Data Quality Engine:** Detects exact & fuzzy/key duplicates, whitespace/email casing issues, text dates (`DD/MM/YYYY`, `MM/DD/YYYY`, `DD Mon YYYY`), currency symbols (`$`, `₹`, `€`, `£`), mixed column types, broken foreign keys, and `qty × price ≠ total` errors.
+- **Real Exports:** Download cleaned CSVs, embedded MongoDB JSON & NDJSON (`mongoimport`-ready), `mongosh` setup scripts (`$jsonSchema` validators + `createIndex`), and audit reports.
+- **Optional AI Architect (BYOK):** Connect your own Google Gemini, OpenAI, or Chrome Built-in AI key in **Help & AI** (stored in `sessionStorage` only) to get custom embed-vs-reference recommendations and `mongosh` aggregation pipelines.
+- **Multilingual UI:** English, हिन्दी (Hindi), and मराठी (Marathi).
 
-## Put it online (GitHub Pages)
-1. Push this folder to a GitHub repo named `datapass-ai`.
-2. Repo Settings > Pages > Deploy from branch > `main` > `/ (root)`.
-3. Your site is live at `https://xprsad.github.io/datapass-ai/` and the app at `https://xprsad.github.io/datapass-ai/app/`.
+## Run Locally (Static)
+Open `index.html` or `app/index.html` in any modern browser, or serve the folder:
+```bash
+python3 -m http.server 8080
+```
 
-## Use it with a coding agent
-Paste this into Claude Code, Antigravity or Cursor:
+## Optional Node/Express + MongoDB Atlas Backend (`server/`)
+To persist scans and import cleaned documents directly into MongoDB Atlas:
+```bash
+cd server
+cp .env.example .env   # Add your MONGODB_URI
+npm install
+npm start
+```
 
+## Use with a Coding Agent
+Paste this into Antigravity, Claude Code, or Cursor:
 > Set up the DataPass AI agent from https://github.com/xprsad/datapass-ai. Read its README and AGENTS.md, then run the demo shop check.
-
-## Limits
-- Runs fully in the browser. There is no server, MongoDB Atlas, Vector Search or automatic expiry yet; these show as UNKNOWN.
-- Only CSV is analysed. SQL schema text is detected but not checked.
-- Use fictional or public data only. Never paste passwords, connection strings, payment or ID details.
