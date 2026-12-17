@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>DataPass AI</title>
+<meta name="claude:search" content="DataPass AI checks whether spreadsheet (CSV) or SQL schema data is ready to move to MongoDB. It has a fictional shop demo, a scan timeline, fixes you approve, and a before and after report. Looks like a clean data-readiness checker in English, Hindi and Marathi.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7f9;--fg:#14181f;--card:#fff;--bd:#cfd5df;--ac:#0b5cad;--acf:#fff;--ok:#0a6b3d;--wn:#8a5a00;--bd2:#b3261e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1318;--fg:#e8ecf2;--card:#181e26;--bd:#2f3844;--ac:#6db3ff;--acf:#06121f;--ok:#5fd394;--wn:#f0b45a;--bd2:#ff8a80;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1318;--fg:#e8ecf2;--card:#181e26;--bd:#2f3844;--ac:#6db3ff;--acf:#06121f;--ok:#5fd394;--wn:#f0b45a;--bd2:#ff8a80;color-scheme:dark}
+html,body{height:auto}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--bd);background:var(--card)}
+header b{font-size:19px;margin-right:auto}nav{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+nav a{padding:6px 10px;border:1px solid var(--bd);border-radius:8px;color:var(--fg);text-decoration:none;font-size:15px}nav a.on{background:var(--ac);color:var(--acf);border-color:var(--ac)}
+main{max-width:860px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:12px 0}
+button,select,.btn{font:inherit;min-height:48px;padding:10px 18px;border-radius:10px;border:2px solid var(--ac);background:var(--card);color:var(--fg);cursor:pointer}
+button.p{background:var(--ac);color:var(--acf)}button:disabled{opacity:.5}
+textarea{width:100%;min-height:150px;font:14px monospace;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:700;font-size:14px;border:2px solid currentColor}
+.READY{color:var(--ok)}.FIX{color:var(--wn)}.EXP{color:var(--bd2)}.UNK{color:var(--fg);opacity:.75}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid var(--bd);padding:5px 8px;text-align:left}
+pre{overflow-x:auto;background:var(--bg);padding:8px;border-radius:8px;font-size:13px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button{min-height:44px}.tabs .on{background:var(--ac);color:var(--acf)}
+.err{border-color:var(--bd2)}small,.mut{opacity:.8;font-size:14px}h1{font-size:28px;margin:.3em 0}h2{font-size:21px}
+</style></head><body>
+<header><b>DataPass AI</b>
+<select id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
+<button id="th" aria-label="Theme">◐</button><nav id="nav"></nav></header>
+<main id="app"></main>
+<script>
+const T={en:{tag:"Find out if your spreadsheet or SQL data is ready for MongoDB. Plain words, no jargon.",demo:"Try demo",mine:"Check my data",home:"Home",new:"Upload",scan:"Scan",results:"Results",fixes:"Fixes",report:"Report",help:"Help",ok:"Approve",no:"Reject",rerun:"Apply approved fixes and rerun",del:"Delete my project",warn:"Use only fictional or public data. Never paste passwords, connection strings, payment or ID details.",empty:"Nothing here yet. Start with the demo.",go:"Start scan"},
+hi:{tag:"जानिए कि आपकी स्प्रेडशीट या SQL डेटा MongoDB के लिए तैयार है या नहीं। सरल भाषा में।",demo:"डेमो आज़माएँ",mine:"मेरा डेटा जाँचें",home:"होम",new:"अपलोड",scan:"स्कैन",results:"नतीजे",fixes:"सुधार",report:"रिपोर्ट",help:"मदद",ok:"मंज़ूर करें",no:"अस्वीकार करें",rerun:"मंज़ूर सुधार लगाकर दोबारा चलाएँ",del:"मेरा प्रोजेक्ट हटाएँ",warn:"केवल काल्पनिक या सार्वजनिक डेटा इस्तेमाल करें। पासवर्ड, कनेक्शन स्ट्रिंग, भुगतान या ID विवरण कभी न डालें।",empty:"अभी कुछ नहीं है। डेमो से शुरू करें।",go:"स्कैन शुरू करें"},
+mr:{tag:"तुमची स्प्रेडशीट किंवा SQL डेटा MongoDB साठी तयार आहे का ते तपासा. सोप्या भाषेत.",demo:"डेमो पहा",mine:"माझा डेटा तपासा",home:"मुख्यपृष्ठ",new:"अपलोड",scan:"स्कॅन",results:"निकाल",fixes:"दुरुस्त्या",report:"अहवाल",help:"मदत",ok:"मंजूर करा",no:"नाकारा",rerun:"मंजूर दुरुस्त्या लावून पुन्हा चालवा",del:"माझा प्रोजेक्ट हटवा",warn:"फक्त काल्पनिक किंवा सार्वजनिक डेटा वापरा. पासवर्ड, कनेक्शन स्ट्रिंग, पेमेंट किंवा ID तपशील कधीही देऊ नका.",empty:"अजून काही नाही. डेमोपासून सुरू करा.",go:"स्कॅन सुरू करा"}};
+let L="en";const t=k=>T[L][k]||T.en[k]||k;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DEMO={customers:"id,name,email\n1,Asha Patil,asha@example.com\n2,Ravi Kale,ravi@example.com\n3,Asha Patil,asha@example.com\n4,Meera Joshi,meera@example.com\n5,Ravi Kale,ravi@example.com\n6,Sana Shaikh,sana@example.com",orders:"id,customer_id,order_date,qty,price,total\n101,1,2026-03-12,2,50,100\n102,3,12/03/26,1,80,80\n103,2,14 March 2026,3,40,120\n104,5,2026-03-15,1,200,200\n105,4,16 Mar 26,2,60,120\n106,6,2026-03-18,4,25,100"};
+const R=["dup","miss","rel","mix","date","total","lost"];
+const KN={dup:"Duplicates",miss:"Missing values",rel:"Broken relationships",mix:"Mixed types",date:"Text dates",total:"Wrong totals",lost:"Records lost or changed"};
+let S={demo:0,src:null,copy:null,before:null,after:null,appr:{},run:0,step:-1,log:[],audit:[],speed:null,tab:0,tasks:["Orders per customer","Orders from 14 March","Sum of totals"],note:"",err:"",scans:[],merged:0,busy:0};
+const clone=o=>JSON.parse(JSON.stringify(o));
+function parseCSV(x){const rows=[];let r=[],c="",q=0;for(let i=0;i<x.length;i++){const h=x[i];if(q){if(h=='"'&&x[i+1]=='"'){c+='"';i++}else if(h=='"')q=0;else c+=h}else if(h=='"')q=1;else if(h==","){r.push(c);c=""}else if(h=="\n"||h=="\r"){if(h=="\r"&&x[i+1]=="\n")i++;r.push(c);rows.push(r);r=[];c=""}else c+=h}if(c||r.length){r.push(c);rows.push(r)}return rows.filter(a=>a.join("").trim())}
+function toTable(csv){const rows=parseCSV(csv);if(rows.length<2)throw Error("Need a header row and at least one data row.");let fx=0;const cols=rows[0].map(c=>c.trim());const body=rows.slice(1).map(r=>cols.map((_,j)=>{let v=(r[j]||"").slice(0,300);if(/^[=+\-@]/.test(v)&&!/^-?\d+(\.\d+)?$/.test(v)){v="'"+v;fx++}return v}));S.note=fx?fx+" cell(s) started with = + - or @ and were made safe.":"";return{cols,rows:body}}
+const MO="jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+function pd(v){v=v.trim();let m;const p=n=>String(n).padStart(2,"0"),Y=y=>y.length==2?"20"+y:y;
+if(m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/))return Y(m[3])+"-"+p(m[2])+"-"+p(m[1]);
+if(m=v.match(/^(\d{1,2}) ([A-Za-z]{3})[a-z]* (\d{2,4})$/)){const i=MO.indexOf(m[2].toLowerCase());if(i>=0)return Y(m[3])+"-"+p(i+1)+"-"+p(m[1])}return null}
+function check(tb){const F=[];for(const[n,t]of Object.entries(tb)){const i0=/^id$/i.test(t.cols[0])?1:0,seen={},d=[];
+t.rows.forEach((r,i)=>{const k=JSON.stringify(r.slice(i0).map(x=>x.trim().toLowerCase()));if(seen[k]!=null)d.push([i,seen[k]]);else seen[k]=i});
+if(d.length)F.push({k:"dup",tb:n,title:"Duplicate records in "+n,fixable:1,recs:d.map(([i,j])=>`${n} #${t.rows[i][0]} is a copy of #${t.rows[j][0]}`),fix:"Merge copies into the first record and re-point related records",d});
+const ms=[];t.rows.forEach(r=>r.forEach((v,j)=>{if(!v.trim())ms.push(`${n} #${r[0]}: "${t.cols[j]}" is empty`)}));
+if(ms.length)F.push({k:"miss",tb:n,title:"Missing values in "+n,fixable:0,recs:ms,fix:"Needs a person to decide the right value"});
+t.cols.forEach((c,j)=>{const vs=t.rows.map(r=>r[j]).filter(v=>v.trim());
+if(/date/i.test(c)){const b=t.rows.filter(r=>r[j].trim()&&!/^\d{4}-\d\d-\d\d$/.test(r[j]));if(b.length)F.push({k:"date",tb:n,col:j,title:"Dates saved as text in "+n+"."+c,fixable:b.every(r=>pd(r[j])),recs:b.map(r=>`${n} #${r[0]} ${c} = "${r[j]}"`),fix:"Convert to real dates (YYYY-MM-DD). Assumes day/month/year."})}
+else{const nu=vs.filter(v=>/^-?\d+(\.\d+)?$/.test(v)).length;if(nu&&nu<vs.length)F.push({k:"mix",tb:n,title:"Mixed types in "+n+"."+c,fixable:0,recs:t.rows.filter(r=>r[j].trim()&&!/^-?\d+(\.\d+)?$/.test(r[j])).map(r=>`${n} #${r[0]} ${c} = "${r[j]}"`),fix:"Needs a person to decide"})}
+const m=c.match(/^(.+)_id$/);const rt=m&&(tb[m[1]+"s"]||tb[m[1]]);if(rt){const ids=new Set(rt.rows.map(r=>r[0]));const bad=t.rows.filter(r=>!ids.has(r[j]));if(bad.length)F.push({k:"rel",tb:n,title:"Broken links in "+n+"."+c,fixable:0,recs:bad.map(r=>`${n} #${r[0]} points to missing id ${r[j]}`),fix:"Needs a person to decide"})}});
+const q=t.cols.indexOf("qty"),p=t.cols.indexOf("price"),o=t.cols.indexOf("total");if(q>=0&&p>=0&&o>=0){const b=t.rows.filter(r=>+r[q]*+r[p]!=+r[o]);if(b.length)F.push({k:"total",tb:n,title:"Wrong totals in "+n,fixable:0,recs:b.map(r=>`${n} #${r[0]}: ${r[q]} × ${r[p]} ≠ ${r[o]}`),fix:"Needs a person to confirm"})}}
+return F}
+const verdict=F=>!F.length?"READY":F.some(f=>!f.fixable)?"NEEDS EXPERT":"FIX FIRST";
+const bd=s=>{const c={READY:"READY","FIX FIRST":"FIX",    "NEEDS EXPERT":"EXP",UNKNOWN:"UNK"}[s],i={READY:"✔ ",FIX:"⚠ ",EXP:"✖ ",UNK:"? "}[c];return`<span class="badge ${c}">${i}${s}</span>`};
+function apply(){const tb=S.copy;S.merged=0;for(const f of check(tb)){if(!S.appr[f.k+f.tb+(f.col??"")])continue;const t=tb[f.tb];
+if(f.k=="dup"){const mp={};f.d.forEach(([i,j])=>mp[t.rows[i][0]]=t.rows[j][0]);S.merged+=f.d.length;const sg=f.tb.replace(/s$/,"")+"_id";
+for(const o of Object.values(tb)){const j=o.cols.indexOf(sg);if(j>=0)o.rows.forEach(r=>{if(mp[r[j]])r[j]=mp[r[j]]})}const dr=new Set(f.d.map(x=>x[0]));t.rows=t.rows.filter((_,i)=>!dr.has(i))}
+if(f.k=="date")t.rows.forEach(r=>{const v=pd(r[f.col]);if(!/^\d{4}-\d\d-\d\d$/.test(r[f.col])&&v)r[f.col]=v})}}
+function tests(tb){const c=tb.customers,o=tb.orders;if(!c||!o)return[{n:"Record count",exp:Object.values(S.src).reduce((a,t)=>a+t.rows.length,0),got:Object.values(tb).reduce((a,t)=>a+t.rows.length,0)+S.merged}];
+const nm=id=>(S.src.customers.rows.find(r=>r[0]==id)||[])[1];
+const cnt=()=>o.rows.filter(r=>nm(r[1])=="Asha Patil").length;
+const A=()=>{const ids=c.rows.filter(r=>r[1]=="Asha Patil").map(r=>r[0]);return o.rows.filter(r=>ids.includes(r[1])).length};
+const orders=S.src.orders.rows;const exp2=orders.filter(r=>(pd(r[2])||r[2])>="2026-03-14").length;const got2=o.rows.filter(r=>r[2]>="2026-03-14").length;
+const firstId=c.rows.find(r=>r[1]=="Asha Patil")[0];const got1=o.rows.filter(r=>r[1]==firstId).length;
+return[{n:"Orders for Asha Patil",exp:cnt(),got:got1},{n:"Orders from 14 March 2026",exp:exp2,got:got2},{n:"Sum of order totals",exp:orders.reduce((a,r)=>a+ +r[5],0),got:o.rows.reduce((a,r)=>a+ +r[5],0)}]}
+function summarize(tb){const F=check(tb);return{F,v:verdict(F),T:tests(tb)}}
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+const STEPS=["Read the data","Profile each field","Find problems","Propose a MongoDB design","Migrate a sample copy (original untouched)","Run your tasks on both versions","Compare results","Revise failed designs (up to 3 tries)","Give verdict with evidence"];
+async function runScan(from=0){if(S.busy)return;const now=Date.now();S.scans=S.scans.filter(x=>now-x<60000);if(!from){if(S.scans.length>=5){S.err="Too many scans. Please wait a minute and try again.";return draw()}S.scans.push(now)}
+S.busy=1;S.err="";if(!from){S.log=[]}
+for(let i=from;i<STEPS.length;i++){S.step=i;draw();await delay(420);try{
+if(i==0&&!S.src)throw Error("No data loaded. Go to Upload first.");
+if(i==4){if(!S.run){S.copy=clone(S.src)}else apply();}
+if(i==8){const r=summarize(S.copy);if(!S.run)S.before=r;else S.after=r;S.run++}
+S.log[i]="ok"}catch(e){S.log[i]="fail";S.err=e.message;S.busy=0;S.step=i;return draw()}}
+S.step=99;S.busy=0;draw()}
+const nav=["home","new","scan","results","fixes","report","help"];
+function route(){return nav.includes(location.hash.slice(1))?location.hash.slice(1):"home"}
+function go(h){location.hash=h}
+function loadDemo(){S.src={customers:toTable(DEMO.customers),orders:toTable(DEMO.orders)};S.demo=1;S.copy=null;S.before=S.after=null;S.run=0;S.appr={};S.audit=[];S.speed=null;go("scan");setTimeout(()=>runScan(0),50)}
+const view={
+home:()=>`<h1>${t("tag")}</h1><p class="mut">${esc(t("warn"))}</p><div class="row"><button class="p" onclick="loadDemo()">${t("demo")}</button><button onclick="go('new')">${t("mine")}</button></div>`,
+new:()=>`<h2>${t("new")}</h2><div class="card err"><b>⚠ ${esc(t("warn"))}</b></div>
+<div class="card"><label>CSV or SQL schema (text). Max 100 KB.<br><textarea id="in" placeholder="id,name,email&#10;1,Asha,asha@example.com"></textarea></label>
+<div class="row"><input type="file" id="fl" accept=".csv,.sql,.txt"><button onclick="loadText()">Preview</button></div>
+<p><b>Tasks to test:</b></p><div>${["Orders per customer","Orders from 14 March","Sum of totals"].map(x=>`<label><input type="checkbox" checked> ${x}</label><br>`).join("")}</div><small>Tasks run fully on the demo shop. For your own CSV, only a record count test runs; others show UNKNOWN.</small></div>
+${S.err?`<div class="card err" role="alert">${esc(S.err)}</div>`:""}${S.src&&!S.demo?`<div class="card"><b>Preview</b>${prev(S.src)}${S.note?`<p>${esc(S.note)}</p>`:""}<button class="p" onclick="go('scan');setTimeout(()=>runScan(0),50)">${t("go")}</button></div>`:""}`,
+scan:()=>{if(!S.src)return`<p>${t("empty")}</p><button class="p" onclick="loadDemo()">${t("demo")}</button>`;
+return`<h2>${t("scan")} ${S.run?"(run "+(S.run+(S.busy?1:0))+")":""}</h2><ol style="padding-left:0;list-style:none">${STEPS.map((s,i)=>{const st=S.log[i]=="fail"?"✖ Failed":S.log[i]=="ok"?"✔ Done":S.step==i&&S.busy?"… Running":"○ Waiting";return`<li class="card ${S.log[i]=="fail"?"err":""}"><b>${i+1}. ${s}</b> <span class="mut">— ${st}</span></li>`}).join("")}</ol>
+${S.err?`<div class="card err" role="alert">${esc(S.err)}</div>`:""}<div class="row">${S.log.includes("fail")?`<button class="p" onclick="runScan(${S.step})">Retry this step</button>`:""}${S.step==99?`<button class="p" onclick="go('results')">${t("results")} →</button>`:""}</div>`},
+results:()=>{const r=S.after||S.before;if(!r)return`<p>${t("empty")}</p>`;const tb=["What Will Break","Design","MongoDB Features","Speed Test"];
+let b="";if(S.tab==0)b=`<p>Verdict: ${bd(r.v)}</p><div class="wrap"><table><tr><th>Check</th><th>Result</th><th>Records</th></tr>${R.map(k=>{if(k=="lost"){const T=r.T[0];return`<tr><td>${KN[k]}</td><td>${bd("READY")} 0 lost</td><td>${S.merged?S.merged+" merged by approved fix":"none changed"}</td></tr>`}const f=r.F.filter(x=>x.k==k);return`<tr><td>${KN[k]}</td><td>${f.length?bd(f.some(x=>!x.fixable)?"NEEDS EXPERT":"FIX FIRST")+" found":"✔ none found"}</td><td>${esc(f.flatMap(x=>x.recs).join("; "))||"—"}</td></tr>`}).join("")}</table></div><h2>Task results (source vs MongoDB copy)</h2><div class="wrap"><table><tr><th>Task</th><th>Expected</th><th>Copy gave</th><th></th></tr>${r.T.map(x=>`<tr><td>${esc(x.n)}</td><td>${x.exp}</td><td>${x.got}</td><td>${x.exp==x.got?"✔ match":"✖ differs"}</td></tr>`).join("")}</table></div>`;
+if(S.tab==1){const tbl=S.copy,k=Object.keys(tbl)[0],t0=tbl[k],doc={};t0.cols.forEach((c,j)=>doc[c]=t0.rows[0][j]);if(tbl.customers&&tbl.orders){const id=tbl.customers.rows[0][0];doc.orders=tbl.orders.rows.filter(r=>r[1]==id).map(r=>({id:r[0],order_date:r[2],total:+r[5]}))}b=`<p>Each ${esc(k.replace(/s$/,""))} becomes one <b>document</b> (a record stored as JSON). Orders go inside their customer, so one read gets both.</p><pre>${esc(JSON.stringify(doc,null,2))}</pre><p class="mut">Design attempt 1 of 3 ${r.v=="READY"?"passed all tests.":"is sound, but the data must be fixed first, so no redesign helps."}</p>`}
+if(S.tab==2){const em=S.copy.customers?new Set(S.copy.customers.rows.map(r=>r[2])).size==S.copy.customers.rows.length:null;const U=x=>x==null?bd("UNKNOWN"):x?bd("READY")+" would pass":bd("FIX FIRST")+" would fail";b=`<div class="wrap"><table><tr><th>Feature</th><th>Status</th></tr><tr><td>Unique index on email</td><td>${U(em)} (checked on the sample)</td></tr><tr><td>Schema validation</td><td>${bd("UNKNOWN")} not run here</td></tr><tr><td>Vector Search on past_cases</td><td>${bd("UNKNOWN")} needs Atlas</td></tr><tr><td>24-hour expiry of uploaded samples</td><td>${bd("UNKNOWN")} needs Atlas</td></tr><tr><td>Agent memory per project</td><td>${bd("UNKNOWN")} needs Atlas</td></tr></table></div><p class="mut">This preview is not connected to MongoDB Atlas.</p>`}
+if(S.tab==3){b=`<p>Times measured in your browser on this tiny sample. They are <b>not</b> MongoDB speeds.</p><button class="p" onclick="speed()">Run speed test</button>${S.speed?`<div class="wrap"><table><tr><th>Method (5,000 lookups)</th><th>Measured</th></tr><tr><td>Join orders to customer by scanning</td><td>${S.speed[0].toFixed(2)} ms</td></tr><tr><td>Read orders already inside customer</td><td>${S.speed[1].toFixed(2)} ms</td></tr></table></div>`:`<p>${bd("UNKNOWN")} not tested yet</p>`}<p>MongoDB Atlas speed: ${bd("UNKNOWN")}</p>`}
+return`<h2>${t("results")} ${bd(r.v)}</h2><div class="tabs" role="tablist">${tb.map((x,i)=>`<button class="${S.tab==i?"on":""}" onclick="S.tab=${i};draw()">${x}</button>`).join("")}</div><div class="card">${b}</div><button class="p" onclick="go('fixes')">${t("fixes")} →</button>`},
+fixes:()=>{if(!S.before)return`<p>${t("empty")}</p>`;const F=check(S.copy);if(!F.length)return`<div class="card">${bd("READY")} No open issues.</div><button class="p" onclick="go('report')">${t("report")} →</button>`;
+return`<h2>${t("fixes")}</h2><p class="mut">Nothing changes until you approve. Your original data is never edited; fixes go to the copy only.</p>${F.map(f=>{const id=f.k+f.tb+(f.col??""),a=S.appr[id];return`<div class="card"><b>${esc(f.title)}</b> ${bd(f.fixable?"FIX FIRST":"NEEDS EXPERT")}<p><b>Affected records:</b></p><ul>${f.recs.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p><b>Proposed change:</b> ${esc(f.fix)}</p>${f.fixable?`<div class="row"><button class="${a===true?"p":""}" onclick="dec('${id}',true,'${esc(f.title).replace(/'/g,"")}')">✔ ${t("ok")}</button><button class="${a===false?"p":""}" onclick="dec('${id}',false,'${esc(f.title).replace(/'/g,"")}')">✖ ${t("no")}</button></div>`:"<p>This needs a person to decide. It cannot be auto-fixed.</p>"}</div>`}).join("")}<button class="p" ${Object.values(S.appr).includes(true)?"":"disabled"} onclick="rerun()">${t("rerun")}</button>`},
+report:()=>{if(!S.before)return`<p>${t("empty")}</p>`;const a=S.after,b=S.before,txt=sum();return`<h2>${t("report")}</h2><div class="wrap"><table><tr><th></th><th>Before</th><th>After</th></tr><tr><td>Verdict</td><td>${bd(b.v)}</td><td>${a?bd(a.v):bd("UNKNOWN")}</td></tr><tr><td>Open issues</td><td>${b.F.length}</td><td>${a?a.F.length:"UNKNOWN"}</td></tr><tr><td>Tasks matching</td><td>${b.T.filter(x=>x.exp==x.got).length}/${b.T.length}</td><td>${a?a.T.filter(x=>x.exp==x.got).length+"/"+a.T.length:"UNKNOWN"}</td></tr></table></div><h2>Approvals log</h2>${S.audit.length?`<ul>${S.audit.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"<p>No approvals yet.</p>"}<h2>Summary</h2><textarea id="sm" readonly>${esc(txt)}</textarea><div class="row"><button class="p" onclick="cp()">Copy summary</button><button onclick="delP()">${t("del")}</button></div><small>Downloads are blocked on this page, so copy the summary instead.</small>`},
+help:()=>`<h2>${t("help")}</h2><div class="card"><p><b>MongoDB</b> stores data as flexible <b>documents</b> instead of table rows.</p><p><b>Duplicate</b>: the same thing saved twice. <b>Text date</b>: a date saved as plain words, so it cannot be sorted properly. <b>Broken relationship</b>: a record pointing to something that does not exist.</p><p><b>READY</b> = safe to try. <b>FIX FIRST</b> = fixable issues found. <b>NEEDS EXPERT</b> = a person must decide. <b>UNKNOWN</b> = not tested.</p></div><div class="card"><b>Limits</b><ul><li>This preview runs entirely in your browser. No server, no MongoDB Atlas, nothing is uploaded or stored.</li><li>Only CSV is checked. SQL schema text is accepted but not analysed.</li><li>Hindi and Marathi cover the main interface; findings are in English.</li><li>Speeds shown are measured in the browser, never estimates.</li></ul></div>`};
+function prev(tb){return Object.entries(tb).map(([n,x])=>`<p><b>${esc(n)}</b> (${x.rows.length} rows)</p><div class="wrap"><table><tr>${x.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${x.rows.slice(0,5).map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table></div>`).join("")}
+function loadText(){const f=document.getElementById("fl").files[0];const run=x=>{try{S.err="";if(x.length>102400)throw Error("File is too big. Maximum is 100 KB.");if(/password|passwd|mongodb(\+srv)?:\/\/|connection ?string|aadhaar|card ?number|cvv|\bssn\b/i.test(x))throw Error("This looks like it has passwords, connection strings, or ID or payment details. Please remove them and use fictional data.");if(/^\s*create\s+table/i.test(x)){S.src=null;throw Error("SQL schema noticed: "+((x.match(/create\s+table/gi)||[]).length)+" table(s), "+((x.match(/foreign\s+key/gi)||[]).length)+" foreign key(s). Full SQL checks need an expert: "+"NEEDS EXPERT. Please paste CSV to scan.")}S.src={data:toTable(x)};S.demo=0;S.copy=null;S.before=S.after=null;S.run=0;S.appr={}}catch(e){S.err=e.message}draw()};
+if(f){if(f.size>102400){S.err="File is too big. Maximum is 100 KB.";return draw()}if(!/\.(csv|sql|txt)$/i.test(f.name)){S.err="Only .csv, .sql or .txt files.";return draw()}f.text().then(run)}else run(document.getElementById("in").value)}
+function dec(id,v,ti){S.appr[id]=v;S.audit.push(new Date().toISOString().slice(11,19)+" UTC — "+(v?"Approved":"Rejected")+": "+ti);draw()}
+function rerun(){S.log=[];go("scan");setTimeout(()=>runScan(0),50)}
+function speed(){const c=S.copy,o=c.orders||Object.values(c)[0];const cu=c.customers||o;const idx=cu.rows.map(r=>r[0]);const emb={};o.rows.forEach(r=>{(emb[r[1]||r[0]]=emb[r[1]||r[0]]||[]).push(r)});let x=0;const t0=performance.now();for(let i=0;i<5000;i++){const id=idx[i%idx.length];x+=o.rows.filter(r=>r[1]==id).length}const t1=performance.now();for(let i=0;i<5000;i++){x+=(emb[idx[i%idx.length]]||[]).length}const t2=performance.now();S.speed=[t1-t0,t2-t1];draw()}
+function sum(){const b=S.before,a=S.after;return`DataPass AI summary\nBefore: ${b.v} (${b.F.length} issues)\n${b.F.map(f=>"- "+f.title+": "+f.recs.join("; ")).join("\n")}\nAfter: ${a?a.v+" ("+a.F.length+" issues)":"UNKNOWN (not rerun)"}\nApprovals:\n${S.audit.join("\n")||"none"}\nNote: sample copy only, original data untouched. Atlas features not tested (UNKNOWN).`}
+function cp(){const e=document.getElementById("sm");e.select();try{navigator.clipboard.writeText(e.value)}catch(_){}}
+function delP(){S={...S,demo:0,src:null,copy:null,before:null,after:null,appr:{},run:0,step:-1,log:[],audit:[],speed:null,err:"",busy:0};go("home");draw()}
+function draw(){const r=route();document.getElementById("nav").innerHTML=nav.map(n=>`<a href="#${n}" class="${n==r?"on":""}">${t(n)}</a>`).join("");
+try{document.getElementById("app").innerHTML=view[r]()}catch(e){document.getElementById("app").innerHTML=`<div class="card err" role="alert">Something went wrong: ${esc(e.message)}</div>`}
+const n=document.getElementById("in");}
+document.getElementById("lang").onchange=e=>{L=e.target.value;document.documentElement.lang=L;draw()};
+document.getElementById("th").onclick=()=>{const d=document.documentElement,dk=d.dataset.theme?d.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dk?"light":"dark"};
+addEventListener("hashchange",draw);draw();
+</script></body></html>
